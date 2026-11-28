@@ -32,8 +32,8 @@ fn test_cocoon_collector_puts_silcoon_and_cascoon_from_deck_onto_bench() {
     });
 
     let state = game.get_state_clone();
-    for bench_idx in 1..4 {
-        let benched = state.in_play_pokemon[0][bench_idx]
+    for bench_slot in &state.in_play_pokemon[0][1..4] {
+        let benched = bench_slot
             .as_ref()
             .expect("Cocoon Collector should fill all 3 Bench slots");
         assert!(
