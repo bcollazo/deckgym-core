@@ -2,6 +2,8 @@
 //! from your deck that evolves from that Pokémon onto that Pokémon." The Pokémon is the player's
 //! choice; only the evolution card is random.
 
+use std::sync::Arc;
+
 use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
@@ -11,7 +13,7 @@ use deckgym::{
     Game,
 };
 
-fn trainer(card_id: CardId) -> std::sync::Arc<TrainerCard> {
+fn trainer(card_id: CardId) -> Arc<TrainerCard> {
     get_card_by_enum(card_id).as_trainer()
 }
 
@@ -21,7 +23,7 @@ fn game_with(
     seed: u64,
     board: Vec<PlayedCard>,
     deck: Vec<CardId>,
-    card: &std::sync::Arc<TrainerCard>,
+    card: &Arc<TrainerCard>,
 ) -> Game<'static> {
     let mut game = get_initialized_game(seed);
     let mut state = game.get_state_clone();
@@ -34,7 +36,7 @@ fn game_with(
     game
 }
 
-fn play(game: &mut Game<'static>, card: &std::sync::Arc<TrainerCard>) {
+fn play(game: &mut Game<'static>, card: &Arc<TrainerCard>) {
     game.apply_action(&Action {
         actor: 0,
         action: SimpleAction::Play {

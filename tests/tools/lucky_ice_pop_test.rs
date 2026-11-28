@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
@@ -6,14 +8,14 @@ use deckgym::{
     test_support::get_initialized_game,
 };
 
-fn make_lucky_ice_pop_trainer_card() -> std::sync::Arc<TrainerCard> {
+fn make_lucky_ice_pop_trainer_card() -> Arc<TrainerCard> {
     match get_card_by_enum(CardId::B2145LuckyIcePop) {
         Card::Trainer(tc) => tc,
         _ => panic!("Expected trainer card"),
     }
 }
 
-fn setup_damaged_active(seed: u64) -> (deckgym::Game<'static>, std::sync::Arc<TrainerCard>) {
+fn setup_damaged_active(seed: u64) -> (deckgym::Game<'static>, Arc<TrainerCard>) {
     let mut game = get_initialized_game(seed);
     let mut state = game.get_state_clone();
     state.current_player = 0;

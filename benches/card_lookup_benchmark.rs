@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use std::collections::HashMap;
 
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
@@ -38,7 +40,7 @@ fn lazy_static_map_approach(id: &str) -> Option<CardId> {
 }
 
 lazy_static! {
-    static ref BULBASAUR: Card = Card::Pokemon(std::sync::Arc::new(PokemonCard {
+    static ref BULBASAUR: Card = Card::Pokemon(Arc::new(PokemonCard {
         id: "A1 001".to_string(),
         name: "Bulbasaur".to_string(),
         stage: 0,
@@ -69,7 +71,7 @@ pub fn get_card_lazy_map(id: CardId) -> &'static Card {
 
 pub fn get_card_create(id: CardId) -> Card {
     match id {
-        CardId::A1001Bulbasaur => Card::Pokemon(std::sync::Arc::new(PokemonCard {
+        CardId::A1001Bulbasaur => Card::Pokemon(Arc::new(PokemonCard {
             id: "A1 001".to_string(),
             name: "Bulbasaur".to_string(),
             stage: 0,

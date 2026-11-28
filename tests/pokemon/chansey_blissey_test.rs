@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
@@ -11,7 +13,7 @@ fn played_card_with_base_hp(card_id: CardId, base_hp: u32) -> PlayedCard {
     PlayedCard::new(card, 0, base_hp, vec![], false, vec![])
 }
 
-fn trainer_from_id(card_id: CardId) -> std::sync::Arc<TrainerCard> {
+fn trainer_from_id(card_id: CardId) -> Arc<TrainerCard> {
     match get_card_by_enum(card_id) {
         Card::Trainer(trainer) => trainer,
         _ => panic!("Expected trainer card"),

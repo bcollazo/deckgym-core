@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
@@ -16,7 +18,7 @@ fn played_with_hp(card_id: CardId, hp: u32) -> PlayedCard {
 fn test_iron_hands_successive_slapping_two_heads_with_will() {
     use deckgym::{actions::Action, card_ids::CardId, database::get_card_by_enum, models::Card};
 
-    fn trainer_from_id(card_id: CardId) -> std::sync::Arc<deckgym::models::TrainerCard> {
+    fn trainer_from_id(card_id: CardId) -> Arc<deckgym::models::TrainerCard> {
         match get_card_by_enum(card_id) {
             Card::Trainer(t) => t,
             _ => panic!("Expected trainer card"),

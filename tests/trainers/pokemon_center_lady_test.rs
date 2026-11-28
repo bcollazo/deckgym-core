@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
@@ -19,7 +21,7 @@ fn test_pokemon_center_lady_heals_30_damage() {
     );
 
     // Add Pokemon Center Lady to hand
-    let pokemon_center_lady = Card::Trainer(std::sync::Arc::new(TrainerCard {
+    let pokemon_center_lady = Card::Trainer(Arc::new(TrainerCard {
         id: "A2b 070".to_string(),
         trainer_card_type: deckgym::models::TrainerType::Supporter,
         name: "Pokémon Center Lady".to_string(),
@@ -88,7 +90,7 @@ fn test_pokemon_center_lady_cures_poisoned() {
     state.apply_status_condition(0, 0, StatusCondition::Poisoned);
 
     // Add Pokemon Center Lady to hand
-    let pokemon_center_lady = Card::Trainer(std::sync::Arc::new(TrainerCard {
+    let pokemon_center_lady = Card::Trainer(Arc::new(TrainerCard {
         id: "A2b 070".to_string(),
         trainer_card_type: deckgym::models::TrainerType::Supporter,
         name: "Pokémon Center Lady".to_string(),
@@ -155,7 +157,7 @@ fn test_pokemon_center_lady_heals_and_cures_together() {
     state.apply_status_condition(0, 0, StatusCondition::Asleep);
 
     // Add Pokemon Center Lady to hand
-    let pokemon_center_lady = Card::Trainer(std::sync::Arc::new(TrainerCard {
+    let pokemon_center_lady = Card::Trainer(Arc::new(TrainerCard {
         id: "A2b 089".to_string(),
         trainer_card_type: deckgym::models::TrainerType::Supporter,
         name: "Pokémon Center Lady".to_string(),

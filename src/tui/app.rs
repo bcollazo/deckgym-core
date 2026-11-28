@@ -507,6 +507,8 @@ impl App {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+
     use super::sort_actions_for_tui;
     use crate::{
         actions::{Action, SimpleAction},
@@ -522,7 +524,7 @@ mod tests {
     }
 
     fn test_pokemon(name: &str) -> Card {
-        Card::Pokemon(std::sync::Arc::new(PokemonCard {
+        Card::Pokemon(Arc::new(PokemonCard {
             id: format!("test-{name}"),
             name: name.to_string(),
             stage: 0,
@@ -555,7 +557,7 @@ mod tests {
                 is_turn_energy: true,
             }),
             action(SimpleAction::Play {
-                trainer_card: std::sync::Arc::new(TrainerCard {
+                trainer_card: Arc::new(TrainerCard {
                     id: "potion".to_string(),
                     trainer_card_type: TrainerType::Item,
                     name: "Potion".to_string(),

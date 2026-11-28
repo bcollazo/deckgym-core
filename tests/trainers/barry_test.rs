@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
@@ -6,7 +8,7 @@ use deckgym::{
     test_support::get_initialized_game,
 };
 
-fn barry_trainer_card() -> std::sync::Arc<TrainerCard> {
+fn barry_trainer_card() -> Arc<TrainerCard> {
     match get_card_by_enum(CardId::A2a074Barry) {
         Card::Trainer(tc) => tc,
         _ => panic!("Expected trainer card"),

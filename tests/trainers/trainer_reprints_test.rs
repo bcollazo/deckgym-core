@@ -3,6 +3,8 @@
 //! Trainer logic is keyed by effect text (`deckgym::trainer_identity::canonical_trainer_id`), so
 //! the Deluxe Pack: Mega (B4b) reprints below were never named anywhere in the engine.
 
+use std::sync::Arc;
+
 use deckgym::{
     actions::SimpleAction,
     card_ids::CardId,
@@ -32,7 +34,7 @@ fn offered_moves(game: &mut Game<'static>, card_id: CardId) -> Vec<SimpleAction>
     actions.into_iter().map(|a| a.action).collect()
 }
 
-fn pokemon(card_id: CardId) -> std::sync::Arc<deckgym::models::PokemonCard> {
+fn pokemon(card_id: CardId) -> Arc<deckgym::models::PokemonCard> {
     match get_card_by_enum(card_id) {
         Card::Pokemon(p) => p,
         _ => panic!("Expected a Pokémon"),
