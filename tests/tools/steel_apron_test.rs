@@ -4,11 +4,11 @@ use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
     database::get_card_by_enum,
-    models::{Card, EnergyType, PlayedCard, StatusCondition},
+    models::{Card, EnergyType, PlayedCard, StatusCondition, TrainerCard},
     test_support::{attack_action, get_initialized_game},
 };
 
-fn steel_apron_trainer() -> Arc<deckgym::models::TrainerCard> {
+fn steel_apron_trainer() -> Arc<TrainerCard> {
     match get_card_by_enum(CardId::A4153SteelApron) {
         Card::Trainer(card) => card,
         _ => panic!("Expected Steel Apron to be a trainer card"),

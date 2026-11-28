@@ -2,15 +2,15 @@
 //! see `docs/replay-viewer-plan.md`'s "Round 4" notes and `tests/replay_test.rs` for the sibling
 //! test covering `simulate`'s replay recording.
 
-use std::fs;
+use std::{env, fs, path::PathBuf};
 
-use deckgym::players::PlayerCode;
 use deckgym::replay::{Replay, REPLAY_FORMAT_VERSION};
 use deckgym::{play, PlayConfig};
+use deckgym::{players::PlayerCode, simulate::DEFAULT_BOT_TIMEOUT_MS};
 use uuid::Uuid;
 
-fn temp_replay_dir(name: &str) -> std::path::PathBuf {
-    std::env::temp_dir().join(format!("deckgym-play-it-{name}-{}", Uuid::new_v4()))
+fn temp_replay_dir(name: &str) -> PathBuf {
+    env::temp_dir().join(format!("deckgym-play-it-{name}-{}", Uuid::new_v4()))
 }
 
 #[test]
@@ -25,7 +25,7 @@ fn play_writes_exactly_one_replay_file_matching_its_result() {
             seed: Some(42),
             bot_a: None,
             bot_b: None,
-            bot_timeout_ms: deckgym::simulate::DEFAULT_BOT_TIMEOUT_MS,
+            bot_timeout_ms: DEFAULT_BOT_TIMEOUT_MS,
             replay_dir: dir.to_string_lossy().to_string(),
         },
     );
@@ -77,7 +77,7 @@ fn play_defaults_to_two_random_players_when_none_given() {
             seed: Some(7),
             bot_a: None,
             bot_b: None,
-            bot_timeout_ms: deckgym::simulate::DEFAULT_BOT_TIMEOUT_MS,
+            bot_timeout_ms: DEFAULT_BOT_TIMEOUT_MS,
             replay_dir: dir.to_string_lossy().to_string(),
         },
     );

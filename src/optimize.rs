@@ -518,6 +518,8 @@ fn generate_combinations_recursive(
 
 #[cfg(test)]
 mod tests {
+    use crate::simulate::DEFAULT_BOT_TIMEOUT_MS;
+
     use super::*;
 
     #[test]
@@ -545,7 +547,7 @@ mod tests {
             replay_sample: None,
             bot_a: None,
             bot_b: None,
-            bot_timeout_ms: crate::simulate::DEFAULT_BOT_TIMEOUT_MS,
+            bot_timeout_ms: DEFAULT_BOT_TIMEOUT_MS,
         };
         let parallel_config = ParallelConfig {
             enabled: false,

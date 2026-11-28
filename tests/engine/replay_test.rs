@@ -1,19 +1,25 @@
 //! Integration tests for replay recording through the public simulation API (the same path the
 //! CLI's `--replay-dir` / `--replay-sample` flags use). See `docs/replay-viewer-plan.md`.
 
-use std::fs;
+use std::{
+    env, fs,
+    path::{Path, PathBuf},
+};
 
-use deckgym::optimize::{ParallelConfig, SimulationConfig};
 use deckgym::players::PlayerCode;
 use deckgym::replay::{Replay, REPLAY_FORMAT_VERSION};
 use deckgym::simulate;
+use deckgym::{
+    optimize::{ParallelConfig, SimulationConfig},
+    simulate::DEFAULT_BOT_TIMEOUT_MS,
+};
 use uuid::Uuid;
 
-fn temp_replay_dir(name: &str) -> std::path::PathBuf {
-    std::env::temp_dir().join(format!("deckgym-replay-it-{name}-{}", Uuid::new_v4()))
+fn temp_replay_dir(name: &str) -> PathBuf {
+    env::temp_dir().join(format!("deckgym-replay-it-{name}-{}", Uuid::new_v4()))
 }
 
-fn read_replays(dir: &std::path::Path) -> Vec<Replay> {
+fn read_replays(dir: &Path) -> Vec<Replay> {
     fs::read_dir(dir)
         .expect("replay dir should exist")
         .map(|entry| {
@@ -40,7 +46,7 @@ fn simulate_with_replay_dir_writes_one_replay_per_game() {
             replay_sample: None,
             bot_a: None,
             bot_b: None,
-            bot_timeout_ms: deckgym::simulate::DEFAULT_BOT_TIMEOUT_MS,
+            bot_timeout_ms: DEFAULT_BOT_TIMEOUT_MS,
         },
         ParallelConfig::default(),
     );
@@ -93,7 +99,7 @@ fn replay_sample_caps_how_many_games_get_a_replay_file() {
             replay_sample: Some(2),
             bot_a: None,
             bot_b: None,
-            bot_timeout_ms: deckgym::simulate::DEFAULT_BOT_TIMEOUT_MS,
+            bot_timeout_ms: DEFAULT_BOT_TIMEOUT_MS,
         },
         ParallelConfig::default(),
     );

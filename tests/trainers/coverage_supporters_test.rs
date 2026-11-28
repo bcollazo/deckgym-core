@@ -1,9 +1,9 @@
 use deckgym::{
-    actions::SimpleAction,
+    actions::{Action, SimpleAction},
     card_ids::CardId,
     database::get_card_by_enum,
     models::{Card, EnergyType, PlayedCard, StatusCondition, TrainerType},
-    test_support::{get_test_game_with_board, play_trainer, trainer_from_id},
+    test_support::{attack_action, get_test_game_with_board, play_trainer, trainer_from_id},
     Game,
 };
 
@@ -45,9 +45,9 @@ fn test_sophocles_boosts_togedemaru_damage() {
 }
 
 fn attack_with_first(game: &mut Game<'static>, card_id: CardId) {
-    game.apply_action(&deckgym::actions::Action {
+    game.apply_action(&Action {
         actor: 0,
-        action: deckgym::test_support::attack_action(card_id, 0),
+        action: attack_action(card_id, 0),
         is_stack: false,
     });
 }

@@ -1,8 +1,11 @@
 #![allow(clippy::useless_conversion)]
 
-use pyo3::prelude::*;
 use pyo3::types::PyModule;
 use pyo3::wrap_pyfunction;
+use pyo3::{
+    exceptions::{PyIOError, PyIndexError, PyValueError},
+    prelude::*,
+};
 use std::collections::HashMap;
 
 use crate::{
@@ -394,9 +397,8 @@ pub struct PyDeck {
 impl PyDeck {
     #[new]
     pub fn new(deck_path: &str) -> PyResult<Self> {
-        let deck = Deck::from_file(deck_path).map_err(|e| {
-            PyErr::new::<pyo3::exceptions::PyIOError, _>(format!("Failed to load deck: {}", e))
-        })?;
+        let deck = Deck::from_file(deck_path)
+            .map_err(|e| PyErr::new::<PyIOError, _>(format!("Failed to load deck: {}", e)))?;
         Ok(PyDeck { deck })
     }
 
@@ -458,9 +460,7 @@ impl PyState {
     /// The current-slot energy for `player` (0 or 1).
     fn energy_zone_current(&self, player: usize) -> PyResult<Option<PyEnergyType>> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         Ok(self.state.energy_zone[player].current.map(|e| e.into()))
     }
@@ -468,9 +468,7 @@ impl PyState {
     /// The next-slot energy for `player` (0 or 1).
     fn energy_zone_next(&self, player: usize) -> PyResult<Option<PyEnergyType>> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         Ok(self.state.energy_zone[player].next.map(|e| e.into()))
     }
@@ -492,9 +490,7 @@ impl PyState {
     /// Get the hand of a specific player (0 or 1)
     fn get_hand(&self, player: usize) -> PyResult<Vec<PyCard>> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         Ok(self.state.hands[player]
             .iter()
@@ -505,9 +501,7 @@ impl PyState {
     /// Get the number of cards remaining in a player's deck
     fn get_deck_size(&self, player: usize) -> PyResult<usize> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         Ok(self.state.decks[player].cards.len())
     }
@@ -515,9 +509,7 @@ impl PyState {
     /// Get the discard pile of a specific player
     fn get_discard_pile(&self, player: usize) -> PyResult<Vec<PyCard>> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         Ok(self.state.discard_piles[player]
             .iter()
@@ -528,9 +520,7 @@ impl PyState {
     /// Get all in-play pokemon for a specific player
     fn get_in_play_pokemon(&self, player: usize) -> PyResult<Vec<Option<PyPlayedCard>>> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         Ok(self.state.in_play_pokemon[player]
             .iter()
@@ -541,9 +531,7 @@ impl PyState {
     /// Get the active pokemon for a specific player (index 0)
     fn get_active_pokemon(&self, player: usize) -> PyResult<Option<PyPlayedCard>> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         Ok(self.state.in_play_pokemon[player][0]
             .as_ref()
@@ -553,9 +541,7 @@ impl PyState {
     /// Get the bench pokemon for a specific player (indices 1-3)
     fn get_bench_pokemon(&self, player: usize) -> PyResult<Vec<Option<PyPlayedCard>>> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         Ok(self.state.in_play_pokemon[player][1..4]
             .iter()
@@ -570,12 +556,10 @@ impl PyState {
         position: usize,
     ) -> PyResult<Option<PyPlayedCard>> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         if position > 3 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
+            return Err(PyErr::new::<PyIndexError, _>(
                 "Position index must be 0-3 (0=active, 1-3=bench)",
             ));
         }
@@ -587,30 +571,24 @@ impl PyState {
     /// Get the remaining HP of a pokemon at a specific position
     fn get_remaining_hp(&self, player: usize, position: usize) -> PyResult<u32> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         if position > 3 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
+            return Err(PyErr::new::<PyIndexError, _>(
                 "Position index must be 0-3 (0=active, 1-3=bench)",
             ));
         }
         if let Some(pokemon) = &self.state.in_play_pokemon[player][position] {
             Ok(pokemon.get_remaining_hp())
         } else {
-            Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(
-                "No pokemon at this position",
-            ))
+            Err(PyErr::new::<PyValueError, _>("No pokemon at this position"))
         }
     }
 
     /// Count the number of in-play pokemon of a specific energy type for a player
     fn count_in_play_of_type(&self, player: usize, energy_type: PyEnergyType) -> PyResult<usize> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         Ok(self
             .state
@@ -620,9 +598,7 @@ impl PyState {
     /// Get a list of (position, pokemon) tuples for all in-play pokemon of a player
     fn enumerate_in_play_pokemon(&self, player: usize) -> PyResult<Vec<(usize, PyPlayedCard)>> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         Ok(self
             .state
@@ -634,9 +610,7 @@ impl PyState {
     /// Get a list of (position, pokemon) tuples for all bench pokemon of a player
     fn enumerate_bench_pokemon(&self, player: usize) -> PyResult<Vec<(usize, PyPlayedCard)>> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         Ok(self
             .state
@@ -653,9 +627,7 @@ impl PyState {
     /// Get hand size for a player
     fn get_hand_size(&self, player: usize) -> PyResult<usize> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         Ok(self.state.hands[player].len())
     }
@@ -663,9 +635,7 @@ impl PyState {
     /// Get discard pile size for a player
     fn get_discard_pile_size(&self, player: usize) -> PyResult<usize> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         Ok(self.state.discard_piles[player].len())
     }
@@ -673,9 +643,7 @@ impl PyState {
     /// Count the number of pokemon in play for a player
     fn count_in_play_pokemon(&self, player: usize) -> PyResult<usize> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         Ok(self.state.in_play_pokemon[player]
             .iter()
@@ -686,9 +654,7 @@ impl PyState {
     /// Check if a player has an active pokemon
     fn has_active_pokemon(&self, player: usize) -> PyResult<bool> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         Ok(self.state.in_play_pokemon[player][0].is_some())
     }
@@ -696,9 +662,7 @@ impl PyState {
     /// Count the number of bench pokemon for a player
     fn count_bench_pokemon(&self, player: usize) -> PyResult<usize> {
         if player > 1 {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Player index must be 0 or 1",
-            ));
+            return Err(PyErr::new::<PyIndexError, _>("Player index must be 0 or 1"));
         }
         Ok(self.state.in_play_pokemon[player][1..4]
             .iter()
@@ -733,18 +697,15 @@ impl PyGame {
         players: Option<Vec<String>>,
         seed: Option<u64>,
     ) -> PyResult<Self> {
-        let deck_a = Deck::from_file(deck_a_path).map_err(|e| {
-            PyErr::new::<pyo3::exceptions::PyIOError, _>(format!("Failed to load deck A: {}", e))
-        })?;
-        let deck_b = Deck::from_file(deck_b_path).map_err(|e| {
-            PyErr::new::<pyo3::exceptions::PyIOError, _>(format!("Failed to load deck B: {}", e))
-        })?;
+        let deck_a = Deck::from_file(deck_a_path)
+            .map_err(|e| PyErr::new::<PyIOError, _>(format!("Failed to load deck A: {}", e)))?;
+        let deck_b = Deck::from_file(deck_b_path)
+            .map_err(|e| PyErr::new::<PyIOError, _>(format!("Failed to load deck B: {}", e)))?;
 
         let player_codes = if let Some(player_strs) = players {
             let mut codes = Vec::new();
             for player_str in player_strs {
-                let code = parse_player_code(&player_str)
-                    .map_err(PyErr::new::<pyo3::exceptions::PyValueError, _>)?;
+                let code = parse_player_code(&player_str).map_err(PyErr::new::<PyValueError, _>)?;
                 codes.push(code);
             }
             Some(codes)
@@ -831,18 +792,15 @@ pub fn py_simulate(
     num_simulations: u32,
     seed: Option<u64>,
 ) -> PyResult<PySimulationResults> {
-    let deck_a = Deck::from_file(deck_a_path).map_err(|e| {
-        PyErr::new::<pyo3::exceptions::PyIOError, _>(format!("Failed to load deck A: {}", e))
-    })?;
-    let deck_b = Deck::from_file(deck_b_path).map_err(|e| {
-        PyErr::new::<pyo3::exceptions::PyIOError, _>(format!("Failed to load deck B: {}", e))
-    })?;
+    let deck_a = Deck::from_file(deck_a_path)
+        .map_err(|e| PyErr::new::<PyIOError, _>(format!("Failed to load deck A: {}", e)))?;
+    let deck_b = Deck::from_file(deck_b_path)
+        .map_err(|e| PyErr::new::<PyIOError, _>(format!("Failed to load deck B: {}", e)))?;
 
     let player_codes = if let Some(player_strs) = players {
         let mut codes = Vec::new();
         for player_str in player_strs {
-            let code = parse_player_code(&player_str)
-                .map_err(PyErr::new::<pyo3::exceptions::PyValueError, _>)?;
+            let code = parse_player_code(&player_str).map_err(PyErr::new::<PyValueError, _>)?;
             codes.push(code);
         }
         Some(codes)
@@ -866,7 +824,7 @@ pub fn py_simulate(
                 if winner < 2 {
                     wins_per_deck[winner] += 1;
                 } else {
-                    return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(format!(
+                    return Err(PyErr::new::<PyValueError, _>(format!(
                         "Invalid winner index: {}",
                         winner
                     )));

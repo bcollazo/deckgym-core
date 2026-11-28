@@ -1,5 +1,5 @@
 use deckgym::{
-    actions::Action,
+    actions::{Action, SimpleAction},
     card_ids::CardId,
     models::{EnergyType, PlayedCard},
     test_support::{attack_action, get_test_game_with_board},
@@ -58,7 +58,7 @@ fn test_miltank_rolling_frenzy_bonus_is_lost_when_it_leaves_the_active_spot() {
     game.set_state(state);
     game.apply_action(&Action {
         actor: 0,
-        action: deckgym::actions::SimpleAction::Activate {
+        action: SimpleAction::Activate {
             player: 0,
             in_play_idx: 1,
         },
@@ -69,7 +69,7 @@ fn test_miltank_rolling_frenzy_bonus_is_lost_when_it_leaves_the_active_spot() {
     game.set_state(state);
     game.apply_action(&Action {
         actor: 0,
-        action: deckgym::actions::SimpleAction::Activate {
+        action: SimpleAction::Activate {
             player: 0,
             in_play_idx: 1,
         },

@@ -1,5 +1,5 @@
-use std::cmp::min;
 use std::sync::Arc;
+use std::{cmp, cmp::min};
 
 use log::debug;
 use rand::distributions::WeightedIndex;
@@ -10,6 +10,7 @@ use rand::Rng;
 use crate::{
     actions::{
         apply_evolve, handle_knockouts,
+        professor_sada::generate_professor_sada_assignments,
         shared_mutations::{
             card_search_outcomes_with_filter_multiple, gladion_search_outcomes,
             item_search_outcomes, pokemon_search_outcomes, tool_search_outcomes,
@@ -1682,13 +1683,10 @@ fn professor_sada_effect(_: &mut StdRng, state: &mut State, action: &Action) {
         .collect();
 
     let choices: Vec<SimpleAction> =
-        crate::actions::professor_sada::generate_professor_sada_assignments(
-            &ancient_slots,
-            &state.discard_energies[player],
-        )
-        .into_iter()
-        .map(|assignments| SimpleAction::SadaAttach { assignments })
-        .collect();
+        generate_professor_sada_assignments(&ancient_slots, &state.discard_energies[player])
+            .into_iter()
+            .map(|assignments| SimpleAction::SadaAttach { assignments })
+            .collect();
 
     if !choices.is_empty() {
         state.move_generation_stack.push((player, choices));
@@ -1719,7 +1717,7 @@ fn lusamine_effect(_: &mut StdRng, state: &mut State, action: &Action) {
 /// Queue the decision for user to select Electivire or Luxray to attach Lightning energy to
 fn volkner_effect(_: &mut StdRng, state: &mut State, action: &Action) {
     let player = action.actor;
-    let num_lightning_to_attach = std::cmp::min(
+    let num_lightning_to_attach = cmp::min(
         2,
         state.discard_energies[player]
             .iter()

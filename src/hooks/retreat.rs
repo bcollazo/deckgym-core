@@ -204,6 +204,7 @@ fn count_in_play_by_name(state: &State, player: usize, name: &str) -> usize {
 // Test Colorless is wildcard when counting energy
 #[cfg(test)]
 mod tests {
+
     use crate::{
         card_ids::CardId, database::get_card_by_enum, effects::TurnEffect,
         hooks::core::to_playable_card,
@@ -257,9 +258,7 @@ mod tests {
         let state = State::default();
         let card = get_card_by_enum(CardId::A1055Blastoise);
         let mut playable_card = to_playable_card(&card, false);
-        playable_card = playable_card.with_tool(crate::database::get_card_by_enum(
-            CardId::A4a067InflatableBoat,
-        ));
+        playable_card = playable_card.with_tool(get_card_by_enum(CardId::A4a067InflatableBoat));
         let retreat_cost = get_retreat_cost(&state, 0, &playable_card, true);
         assert_eq!(
             retreat_cost,

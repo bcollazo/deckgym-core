@@ -7,7 +7,7 @@ use deckgym::{
 };
 
 fn played_card_with_base_hp(card_id: CardId, base_hp: u32) -> PlayedCard {
-    let card = deckgym::database::get_card_by_enum(card_id);
+    let card = get_card_by_enum(card_id);
     PlayedCard::new(card, 0, base_hp, vec![], false, vec![])
 }
 

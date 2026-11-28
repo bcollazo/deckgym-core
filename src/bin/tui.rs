@@ -14,7 +14,7 @@ use ratatui::{
 };
 use std::{
     error::Error,
-    io,
+    io, panic,
     time::{Duration, Instant},
 };
 
@@ -42,8 +42,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let player_codes = fill_code_array(cli.players);
 
     // Setup panic hook to restore terminal on panic
-    let original_hook = std::panic::take_hook();
-    std::panic::set_hook(Box::new(move |panic_info| {
+    let original_hook = panic::take_hook();
+    panic::set_hook(Box::new(move |panic_info| {
         // Attempt to restore terminal
         let _ = disable_raw_mode();
         let _ = execute!(io::stdout(), LeaveAlternateScreen, DisableMouseCapture);
@@ -89,7 +89,7 @@ fn run_app<B: Backend>(terminal: &mut Terminal<B>, mut app: App) -> io::Result<(
             .checked_sub(last_tick.elapsed())
             .unwrap_or_else(|| Duration::from_secs(0));
 
-        if crossterm::event::poll(timeout)? {
+        if event::poll(timeout)? {
             if let Event::Key(key) = event::read()? {
                 if key.kind == KeyEventKind::Press {
                     match key.code {

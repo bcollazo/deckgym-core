@@ -85,7 +85,7 @@ pub(crate) fn supporter_search_outcomes(acting_player: usize, state: &State) -> 
     card_search_outcomes_with_filter(
         acting_player,
         state,
-        move |card: &&Card| matches!(card, Card::Trainer(trainer_card) if trainer_card.trainer_card_type == crate::models::TrainerType::Supporter),
+        move |card: &&Card| matches!(card, Card::Trainer(trainer_card) if trainer_card.trainer_card_type == TrainerType::Supporter),
     )
 }
 
@@ -170,14 +170,12 @@ pub(crate) fn quick_growth_evolution_outcomes_for_player(player: usize, state: &
     let probabilities = vec![1.0 / n as f64; n];
     let mutations: Mutations = evolution_cards
         .into_iter()
-        .map(
-            |evo_card| -> crate::actions::apply_action_helpers::Mutation {
-                Box::new(move |rng, state, _action| {
-                    apply_evolve(player, state, &evo_card, 0, true);
-                    state.decks[player].shuffle(false, rng);
-                })
-            },
-        )
+        .map(|evo_card| -> Mutation {
+            Box::new(move |rng, state, _action| {
+                apply_evolve(player, state, &evo_card, 0, true);
+                state.decks[player].shuffle(false, rng);
+            })
+        })
         .collect();
 
     Outcomes::from_parts(probabilities, mutations)

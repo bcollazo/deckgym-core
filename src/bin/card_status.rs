@@ -2,7 +2,7 @@ use clap::Parser;
 use deckgym::card_ids::CardId;
 use deckgym::card_validation::{get_implementation_status, ImplementationStatus};
 use deckgym::database::get_card_by_enum;
-use std::collections::HashMap;
+use std::{cmp::Reverse, collections::HashMap, error::Error};
 use strum::IntoEnumIterator;
 
 #[derive(Parser)]
@@ -125,14 +125,14 @@ fn print_summary(results: &[CardStatusInfo]) {
     if !status_counts.is_empty() {
         println!("\n  Breakdown by issue:");
         let mut sorted_counts: Vec<_> = status_counts.iter().collect();
-        sorted_counts.sort_by_key(|(_, count)| std::cmp::Reverse(*count));
+        sorted_counts.sort_by_key(|(_, count)| Reverse(*count));
         for (desc, count) in sorted_counts {
             println!("    {}: {}", desc, count);
         }
     }
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn Error>> {
     let args = Args::parse();
 
     // Collect all card statuses

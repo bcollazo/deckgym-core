@@ -1,6 +1,6 @@
 use clap::Parser;
 use serde_json::Value;
-use std::fs;
+use std::{error::Error, fs};
 
 #[derive(Parser)]
 #[command(name = "search")]
@@ -22,7 +22,7 @@ struct Args {
     database: String,
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn Error>> {
     let args = Args::parse();
 
     // Read the database file

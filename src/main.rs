@@ -1,13 +1,16 @@
 use clap::{ArgAction, Parser, Subcommand};
 use colored::Colorize;
-use deckgym::optimize::{ParallelConfig, SimulationConfig};
 use deckgym::players::{parse_player_code, PlayerCode};
 use deckgym::simulate::initialize_logger;
 use deckgym::state::GameOutcome;
 use deckgym::{cli_optimize, play, simulate, Deck, PlayConfig};
+use deckgym::{
+    optimize::{ParallelConfig, SimulationConfig},
+    simulate::DEFAULT_BOT_TIMEOUT_MS,
+};
 use log::warn;
 use num_format::{Locale, ToFormattedString};
-use std::fs;
+use std::{env, fs, path::Path};
 
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None)]
@@ -333,7 +336,7 @@ fn main() {
             warn!("Welcome to {} simulation!", "deckgym".blue().bold());
 
             // Check if deck_b_or_folder is a directory
-            let path = std::path::Path::new(&deck_b_or_folder);
+            let path = Path::new(&deck_b_or_folder);
             if path.is_dir() {
                 simulate_against_folder(
                     &deck_a,
@@ -419,9 +422,9 @@ fn main() {
             println!("Replay written to: {}", result.replay_path.display());
 
             let viewer_base = viewer_url
-                .or_else(|| std::env::var("DECKGYM_VIEWER_URL").ok())
+                .or_else(|| env::var("DECKGYM_VIEWER_URL").ok())
                 .unwrap_or_else(|| "http://localhost:5173".to_string());
-            let cards_pattern = std::env::var("DECKGYM_CARD_IMAGE_URL").ok();
+            let cards_pattern = env::var("DECKGYM_CARD_IMAGE_URL").ok();
             println!(
                 "{}",
                 build_viewer_url(&viewer_base, &result.game_id, cards_pattern.as_deref())
@@ -451,7 +454,7 @@ fn main() {
                 replay_sample: None,
                 bot_a: None,
                 bot_b: None,
-                bot_timeout_ms: deckgym::simulate::DEFAULT_BOT_TIMEOUT_MS,
+                bot_timeout_ms: DEFAULT_BOT_TIMEOUT_MS,
             };
             let parallel_config = ParallelConfig {
                 enabled: parallel,

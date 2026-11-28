@@ -1,5 +1,6 @@
 use core::fmt;
 use serde::{Deserialize, Serialize};
+use std::mem;
 
 use super::State;
 use crate::{
@@ -10,7 +11,7 @@ use crate::{
     database::get_card_by_enum,
     effects::CardEffect,
     hooks::is_ancient_pokemon,
-    models::{Attack, Card, EnergyType, StatusCondition, TrainerType, BASIC_STAGE},
+    models::{Ability, Attack, Card, EnergyType, StatusCondition, TrainerType, BASIC_STAGE},
     tools::has_tool,
 };
 
@@ -573,7 +574,7 @@ impl PlayedCard {
 
     /// Removes and returns every attached Tool ("discard/return/shuffle **all** Pokémon Tools").
     pub(crate) fn take_tools(&mut self) -> Vec<Card> {
-        std::mem::take(&mut self.attached_tools)
+        mem::take(&mut self.attached_tools)
     }
 
     /// Duration means:
@@ -659,7 +660,7 @@ impl PlayedCard {
     /// disabled. Every ability lookup that has a `PlayedCard` in hand should go through this
     /// rather than reaching into `self.card` directly, so "loses all Abilities" is honoured
     /// uniformly.
-    pub(crate) fn ability(&self) -> Option<crate::models::Ability> {
+    pub(crate) fn ability(&self) -> Option<Ability> {
         if self.abilities_disabled() {
             return None;
         }
@@ -762,7 +763,7 @@ impl PlayedCard {
         self.knockout_points_denied = false;
         // Roll the "damaged by an attack while Active" flag over to the previous turn.
         self.damaged_by_attack_while_active_last_turn =
-            std::mem::take(&mut self.damaged_by_attack_while_active_this_turn);
+            mem::take(&mut self.damaged_by_attack_while_active_this_turn);
 
         // Reset played_this_turn, moved_to_active_this_turn, and ability_used
         self.played_this_turn = false;

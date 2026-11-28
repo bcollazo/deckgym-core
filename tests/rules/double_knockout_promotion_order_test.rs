@@ -7,6 +7,7 @@ use deckgym::{
     card_ids::CardId,
     database::get_card_by_enum,
     models::{EnergyType, PlayedCard},
+    move_generation::generate_possible_actions,
     test_support::{attack_action, get_initialized_game_with_board},
 };
 
@@ -43,7 +44,7 @@ fn first_to_promote(attacking_player: usize) -> usize {
     assert!(state.winner.is_none(), "both players still have a Bench");
     assert!(state.in_play_pokemon[0][0].is_none());
     assert!(state.in_play_pokemon[1][0].is_none());
-    let (actor, actions) = deckgym::move_generation::generate_possible_actions(&state);
+    let (actor, actions) = generate_possible_actions(&state);
     assert!(actions
         .iter()
         .all(|a| matches!(a.action, SimpleAction::Activate { .. })));

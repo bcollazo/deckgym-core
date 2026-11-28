@@ -7,7 +7,7 @@ use deckgym::{
     simulation_event_handler::{ComputedStats, StatsCollector},
     Deck, Simulation,
 };
-use std::path::PathBuf;
+use std::{error::Error, path::PathBuf};
 
 /// A/B testing tool for comparing different value functions in ExpectiMiniMaxPlayer
 ///
@@ -61,7 +61,7 @@ struct DeckStats {
     total_games: u32,
 }
 
-fn run_comparison(config: ComparisonConfig) -> Result<Vec<DeckStats>, Box<dyn std::error::Error>> {
+fn run_comparison(config: ComparisonConfig) -> Result<Vec<DeckStats>, Box<dyn Error>> {
     println!("\n{}", "=".repeat(70).blue().bold());
     println!(
         "{} {} vs {} across {} decks",
@@ -292,7 +292,7 @@ fn print_per_deck_breakdown(all_stats: &[DeckStats]) {
     }
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn Error>> {
     let args = Args::parse();
 
     // Initialize logger

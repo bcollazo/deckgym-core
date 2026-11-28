@@ -6,6 +6,7 @@
 //! full `Card` JSON so consumers never need the engine's card database.
 
 use serde::{Deserialize, Serialize};
+use std::array;
 
 use crate::{
     models::{Card, EnergyType, StatusCondition},
@@ -74,7 +75,7 @@ pub struct PlayerView {
 impl PlayerView {
     fn from_state(state: &State, player: usize, redact_hand: bool) -> Self {
         let hand_ids: Vec<String> = state.hands[player].iter().map(Card::get_id).collect();
-        let in_play = std::array::from_fn(|i| {
+        let in_play = array::from_fn(|i| {
             state.in_play_pokemon[player][i]
                 .as_ref()
                 .map(SlotView::from_played_card)
@@ -121,7 +122,7 @@ impl ViewState {
     }
 
     fn build(state: &State, viewer: Option<usize>) -> Self {
-        let players = std::array::from_fn(|i| {
+        let players = array::from_fn(|i| {
             let redact = matches!(viewer, Some(p) if p != i);
             PlayerView::from_state(state, i, redact)
         });

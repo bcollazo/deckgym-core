@@ -9,7 +9,7 @@ use deckgym::{
 };
 use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
-use std::path::PathBuf;
+use std::{cmp::Reverse, error::Error, path::PathBuf};
 
 /// Hyperparameter optimization tool for value function coefficients
 ///
@@ -114,7 +114,7 @@ struct GridSearchResult {
 fn test_configuration(
     params: &value_functions::ValueFunctionParams,
     config: &OptimizationConfig,
-) -> Result<GridSearchResult, Box<dyn std::error::Error>> {
+) -> Result<GridSearchResult, Box<dyn Error>> {
     let mut total_baseline_wins = 0;
     let mut total_variant_wins = 0;
     let total_games = config.deck_paths.len() as u32 * config.num_games;
@@ -349,7 +349,7 @@ fn print_result(result: &GridSearchResult) {
 fn run_successive_halving(
     mut candidates: Vec<value_functions::ValueFunctionParams>,
     config: &OptimizationConfig,
-) -> Result<Vec<GridSearchResult>, Box<dyn std::error::Error>> {
+) -> Result<Vec<GridSearchResult>, Box<dyn Error>> {
     let n = candidates.len();
     let mut results: Vec<GridSearchResult> = Vec::new();
     let mut num_games = (config.num_games as f64 * 0.25) as u32; // Start with 25% of games
@@ -392,7 +392,7 @@ fn run_successive_halving(
         }
 
         // Keep top half of candidates
-        round_results.sort_by_key(|r| std::cmp::Reverse(r.total_variant_wins));
+        round_results.sort_by_key(|r| Reverse(r.total_variant_wins));
         let keep_n = candidates.len().div_ceil(2); // Round up for odd numbers
         candidates = round_results
             .iter()
@@ -469,7 +469,7 @@ fn print_params(params: &value_functions::ValueFunctionParams) {
     );
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn Error>> {
     let args = Args::parse();
 
     // Initialize logger
@@ -618,7 +618,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Print top 5 configurations
     let mut sorted_results = results.clone();
-    sorted_results.sort_by_key(|r| std::cmp::Reverse(r.total_variant_wins));
+    sorted_results.sort_by_key(|r| Reverse(r.total_variant_wins));
 
     println!("\n{}", "=".repeat(70).blue().bold());
     println!("{}", "TOP 5 CONFIGURATIONS".blue().bold());

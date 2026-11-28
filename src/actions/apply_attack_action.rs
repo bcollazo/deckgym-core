@@ -1,4 +1,7 @@
-use std::collections::{BTreeMap, HashSet};
+use std::{
+    collections::{BTreeMap, HashSet},
+    iter, mem,
+};
 
 use log::trace;
 use rand::{rngs::StdRng, Rng};
@@ -28,8 +31,7 @@ use crate::{
         get_effective_attack_cost, get_extra_random_spread_hits, get_retreat_cost, get_stage,
         to_playable_card,
     },
-    models::BASIC_STAGE,
-    models::{Attack, Card, EnergyType, StatusCondition, TrainerType},
+    models::{Attack, Card, EnergyType, PlayedCard, StatusCondition, TrainerType, BASIC_STAGE},
     tools::has_tool,
     State,
 };
@@ -2393,7 +2395,7 @@ fn self_discard_all_energy_and_inflict_status(
 ) -> AttackOutcomes {
     active_damage_effect_doutcome(damage, move |_, state, action| {
         let active = state.get_active_mut(action.actor);
-        let discarded = std::mem::take(&mut active.attached_energy);
+        let discarded = mem::take(&mut active.attached_energy);
         state.discard_energies[action.actor].extend(discarded);
 
         let opponent = (action.actor + 1) % 2;
@@ -2408,7 +2410,7 @@ fn self_discard_all_energy_and_inflict_status(
 fn self_discard_all_energy_and_delayed_spot_knock_out() -> AttackOutcomes {
     active_damage_effect_doutcome(0, move |_, state, action| {
         let active = state.get_active_mut(action.actor);
-        let discarded = std::mem::take(&mut active.attached_energy);
+        let discarded = mem::take(&mut active.attached_energy);
         state.discard_energies[action.actor].extend(discarded);
 
         let opponent = (action.actor + 1) % 2;
@@ -2641,7 +2643,7 @@ fn copied_attack_choices(
             state,
             acting_player,
             opponent,
-            std::iter::once(0),
+            iter::once(0),
             require_attacker_energy_match,
         ),
         CopyAttackSource::OpponentInPlay => copied_attack_choices_from_slots(
@@ -2973,7 +2975,7 @@ fn palkia_dimensional_storm(state: &State) -> AttackOutcomes {
     let targets: Vec<(u32, bool, usize)> = state
         .enumerate_bench_pokemon((state.current_player + 1) % 2)
         .map(|(idx, _)| (20, true, idx))
-        .chain(std::iter::once((150, true, 0))) // Add active Pokémon directly
+        .chain(iter::once((150, true, 0))) // Add active Pokémon directly
         .collect();
     damage_effect_doutcome(targets, |_, state, action| {
         discard_requested_energy_from_active_best_effort(
@@ -3511,8 +3513,8 @@ fn damage_per_own_pokemon_with_attack_name(
     damage_per: u32,
 ) -> AttackOutcomes {
     let player = state.current_player;
-    let has_attack = |card: &crate::models::Card| {
-        if let crate::models::Card::Pokemon(p) = card {
+    let has_attack = |card: &Card| {
+        if let Card::Pokemon(p) = card {
             p.attacks.iter().any(|a| a.title == attack_name)
         } else {
             false
@@ -3778,7 +3780,7 @@ fn discard_all_energy_of_type_then_damage_any_opponent_pokemon(
 }
 
 fn available_requested_energy_to_discard(
-    active: &crate::models::PlayedCard,
+    active: &PlayedCard,
     requested: &[EnergyType],
 ) -> Vec<EnergyType> {
     let mut remaining = active.attached_energy.clone();
@@ -4923,7 +4925,7 @@ fn extra_damage_per_energy_type(
 ) -> AttackOutcomes {
     let attacker = state.get_active(state.current_player);
     let energies = attacker.get_effective_attached_energy(state, state.current_player);
-    let mut seen = std::collections::HashSet::new();
+    let mut seen = HashSet::new();
     for e in &energies {
         seen.insert(*e);
     }
@@ -5907,7 +5909,7 @@ fn random_status_from_among(damage: u32, conditions: Vec<StatusCondition>) -> At
     })
 }
 
-fn has_status_condition(pokemon: &crate::models::PlayedCard, condition: StatusCondition) -> bool {
+fn has_status_condition(pokemon: &PlayedCard, condition: StatusCondition) -> bool {
     match condition {
         StatusCondition::Asleep => pokemon.is_asleep(),
         StatusCondition::Burned => pokemon.is_burned(),
@@ -6043,7 +6045,7 @@ fn shuffle_hand_and_draw_per_opponent_hand_card(damage: u32) -> AttackOutcomes {
     active_damage_effect_doutcome(damage, move |rng, state, action| {
         let opponent = (action.actor + 1) % 2;
         let to_draw = state.hands[opponent].len();
-        let hand = std::mem::take(&mut state.hands[action.actor]);
+        let hand = mem::take(&mut state.hands[action.actor]);
         state.decks[action.actor].cards.extend(hand);
         state.decks[action.actor].shuffle(false, rng);
         for _ in 0..to_draw {
@@ -6442,12 +6444,13 @@ fn heal_equal_to_damage_dealt_attack(damage: u32) -> AttackOutcomes {
 
 #[cfg(test)]
 mod tests {
+
     use rand::{rngs::StdRng, SeedableRng};
 
     use crate::{
         actions::{Action, SimpleAction},
         card_ids::CardId,
-        models::{EnergyType, PlayedCard},
+        models::{Attack, EnergyType, PlayedCard},
         State,
     };
 
@@ -6476,7 +6479,7 @@ mod tests {
 
         let action = Action {
             actor: 0,
-            action: SimpleAction::Attack(crate::models::Attack {
+            action: SimpleAction::Attack(Attack {
                 energy_required: vec![],
                 title: String::new(),
                 fixed_damage: 0,
@@ -6534,7 +6537,7 @@ mod tests {
 
         let action = Action {
             actor: 0,
-            action: SimpleAction::Attack(crate::models::Attack {
+            action: SimpleAction::Attack(Attack {
                 energy_required: vec![],
                 title: String::new(),
                 fixed_damage: 0,
@@ -6580,7 +6583,7 @@ fn extra_damage_per_trainer_in_opponent_deck_attack(
     let trainer_count = state.decks[opponent]
         .cards
         .iter()
-        .filter(|card| matches!(card, crate::models::Card::Trainer(_)))
+        .filter(|card| matches!(card, Card::Trainer(_)))
         .count() as u32;
     let total_damage = base_damage + (trainer_count * damage_per_trainer);
     active_damage_doutcome(total_damage)
@@ -6735,10 +6738,12 @@ fn first_attack_bonus_damage_and_status(
 
 #[cfg(test)]
 mod test {
+
     use rand::{rngs::StdRng, SeedableRng};
 
     use crate::{
         actions::Action, card_ids::CardId, database::get_card_by_enum, hooks::to_playable_card,
+        models::Attack,
     };
 
     use super::*;
@@ -6749,7 +6754,7 @@ mod test {
         let mut state = State::default();
         let action = Action {
             actor: 0,
-            action: SimpleAction::Attack(crate::models::Attack {
+            action: SimpleAction::Attack(Attack {
                 energy_required: vec![],
                 title: String::new(),
                 fixed_damage: 0,
@@ -6957,7 +6962,7 @@ mod test {
                 flip_until_tails_bonus_attack(50, 30).into_branches();
             let action = Action {
                 actor: 0,
-                action: SimpleAction::Attack(crate::models::Attack {
+                action: SimpleAction::Attack(Attack {
                     energy_required: vec![],
                     title: String::new(),
                     fixed_damage: 0,
@@ -7105,7 +7110,7 @@ mod test {
         let mut state = State::default();
         let action = Action {
             actor: 0,
-            action: SimpleAction::Attack(crate::models::Attack {
+            action: SimpleAction::Attack(Attack {
                 energy_required: vec![],
                 title: String::new(),
                 fixed_damage: 0,
@@ -7145,7 +7150,7 @@ mod test {
         let mut rng = StdRng::seed_from_u64(0);
         let action = Action {
             actor: 0,
-            action: SimpleAction::Attack(crate::models::Attack {
+            action: SimpleAction::Attack(Attack {
                 energy_required: vec![],
                 title: String::new(),
                 fixed_damage: 0,
@@ -7201,7 +7206,7 @@ mod test {
         let mut state = State::default();
         let action = Action {
             actor: 0,
-            action: SimpleAction::Attack(crate::models::Attack {
+            action: SimpleAction::Attack(Attack {
                 energy_required: vec![],
                 title: String::new(),
                 fixed_damage: 0,
@@ -7226,8 +7231,9 @@ mod test {
     }
 
     mod random_damage_outcomes_tests {
+
         use super::super::enumerate_random_damage_outcomes;
-        use std::collections::HashMap;
+        use std::{collections::HashMap, time::Instant};
 
         /// Every hit sequence enumerated one by one: the definition the grouped
         /// enumeration must match.
@@ -7289,7 +7295,7 @@ mod test {
             // One hit per attached Energy (Spending Rush): 4 targets and 20 hits would be
             // 4^20 (about 1.1e12) sequences; the grouped splits are C(23, 3) = 1771.
             let targets = vec![(1, 0), (1, 1), (1, 2), (1, 3)];
-            let started = std::time::Instant::now();
+            let started = Instant::now();
             let outcomes = enumerate_random_damage_outcomes(&targets, 20, 40);
             assert!(started.elapsed().as_secs_f64() < 1.0);
             assert_eq!(outcomes.len(), 1771);

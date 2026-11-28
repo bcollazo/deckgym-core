@@ -1,4 +1,4 @@
-use std::{fs::File, io::Read};
+use std::{collections::HashSet, fs, fs::File, io::Read};
 
 use clap::Parser;
 
@@ -345,8 +345,8 @@ fn print_attack_map(card_map: &IndexMap<String, Card>) {
 }
 
 fn print_incremental_attack_map(card_map: &IndexMap<String, Card>, existing_path: &str) {
-    let existing_contents = std::fs::read_to_string(existing_path)
-        .expect("expected effect_mechanic_map.rs to be readable");
+    let existing_contents =
+        fs::read_to_string(existing_path).expect("expected effect_mechanic_map.rs to be readable");
     let existing_effects = extract_existing_effect_texts(&existing_contents);
 
     // Collect all unique attack effect texts
@@ -424,7 +424,7 @@ fn print_ability_map(card_map: &IndexMap<String, Card>) {
 }
 
 fn print_incremental_ability_map(card_map: &IndexMap<String, Card>, existing_path: &str) {
-    let existing_contents = std::fs::read_to_string(existing_path)
+    let existing_contents = fs::read_to_string(existing_path)
         .expect("expected effect_ability_mechanic_map.rs to be readable");
     let existing_effects = extract_existing_effect_texts(&existing_contents);
 
@@ -482,8 +482,8 @@ fn normalize_unicode_escapes(text: &str) -> String {
     result
 }
 
-fn extract_existing_effect_texts(contents: &str) -> std::collections::HashSet<String> {
-    let mut results = std::collections::HashSet::new();
+fn extract_existing_effect_texts(contents: &str) -> HashSet<String> {
+    let mut results = HashSet::new();
     let bytes = contents.as_bytes();
     let mut index = 0;
     while let Some(pos) = contents[index..].find("map.insert") {

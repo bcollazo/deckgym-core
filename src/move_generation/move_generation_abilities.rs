@@ -1,9 +1,10 @@
 use crate::{
-    actions::abilities::AbilityMechanic,
-    actions::selectable_status_conditions,
-    actions::{ability_mechanic_from_effect, SimpleAction},
+    actions::{
+        abilities::AbilityMechanic, ability_mechanic_from_effect, selectable_status_conditions,
+        SimpleAction,
+    },
     hooks::is_ultra_beast,
-    models::{EnergyType, PlayedCard},
+    models::{Card, EnergyType, PlayedCard, TrainerType},
     move_generation::trainer_move_generation_implementation,
     State,
 };
@@ -199,8 +200,8 @@ fn can_use_ability_by_mechanic(
         AbilityMechanic::SearchRandomToolFromDeck => {
             !card.ability_used
                 && state.decks[state.current_player].cards.iter().any(|card| {
-                    matches!(card, crate::models::Card::Trainer(trainer)
-                        if trainer.trainer_card_type == crate::models::TrainerType::Tool)
+                    matches!(card, Card::Trainer(trainer)
+                        if trainer.trainer_card_type == TrainerType::Tool)
                 })
         }
         AbilityMechanic::DiscardFromHandToDrawCard => {
@@ -286,9 +287,7 @@ fn can_use_ability_by_mechanic(
 fn has_copyable_opponent_supporter(state: &State) -> bool {
     let opponent = (state.current_player + 1) % 2;
     state.hands[opponent].iter().any(|card| match card {
-        crate::models::Card::Trainer(trainer_card)
-            if trainer_card.trainer_card_type == crate::models::TrainerType::Supporter =>
-        {
+        Card::Trainer(trainer_card) if trainer_card.trainer_card_type == TrainerType::Supporter => {
             trainer_move_generation_implementation(state, trainer_card)
                 .is_some_and(|actions| !actions.is_empty())
         }

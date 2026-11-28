@@ -1,7 +1,7 @@
 use rand::seq::SliceRandom;
 use rand::Rng;
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::hash::{Hash, Hasher};
 
@@ -112,7 +112,7 @@ impl Deck {
         }
 
         // Check that no card name appears more than twice
-        let mut card_counts = std::collections::HashMap::new();
+        let mut card_counts = HashMap::new();
         for card in &self.cards {
             let count = card_counts.entry(card.get_name()).or_insert(0);
             *count += 1;

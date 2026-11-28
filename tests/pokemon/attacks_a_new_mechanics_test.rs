@@ -8,6 +8,7 @@ use deckgym::{
     test_support::{attack_action, get_initialized_game_with_board, get_test_game_with_board},
     Game,
 };
+use std::collections::HashSet;
 
 fn attack(game: &mut Game<'static>, actor: usize, card_id: CardId, index: usize) {
     game.apply_action(&Action {
@@ -211,7 +212,7 @@ fn test_machop_shatter_discards_the_stadium_in_play() {
 /// Over many seeds the result must vary and must always be one of the 8 Energy Zone types.
 #[test]
 fn test_smeargle_splatter_coating_randomizes_one_defender_energy() {
-    let mut seen_types = std::collections::HashSet::new();
+    let mut seen_types = HashSet::new();
 
     for seed in 0..25 {
         let mut game = get_initialized_game_with_board(

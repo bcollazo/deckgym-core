@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use deckgym::{
-    actions::Action,
+    actions::{Action, SimpleAction},
     card_ids::CardId,
     database::get_card_by_enum,
     models::{Card, EnergyType, PlayedCard, TrainerCard},
@@ -46,7 +46,7 @@ fn use_dragon_dive(seed: u64, force_heads: bool) -> (u32, u32) {
     if force_heads {
         game.apply_action(&Action {
             actor: 0,
-            action: deckgym::actions::SimpleAction::Play { trainer_card: will },
+            action: SimpleAction::Play { trainer_card: will },
             is_stack: false,
         });
     }

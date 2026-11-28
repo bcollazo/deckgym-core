@@ -1,9 +1,9 @@
-/// Utilities for example scripts
-use std::fs;
 use std::path::{Path, PathBuf};
+/// Utilities for example scripts
+use std::{error::Error, fs};
 
 /// Discover all .txt files in a directory
-pub fn discover_deck_files(folder: &str) -> Result<Vec<PathBuf>, Box<dyn std::error::Error>> {
+pub fn discover_deck_files(folder: &str) -> Result<Vec<PathBuf>, Box<dyn Error>> {
     let path = Path::new(folder);
 
     if !path.exists() {

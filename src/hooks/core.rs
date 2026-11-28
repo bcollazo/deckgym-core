@@ -1,12 +1,13 @@
 use core::panic;
-use std::vec;
+use std::{iter, vec};
 
 use log::debug;
 
 use crate::{
     actions::{
         abilities::AbilityMechanic, ability_mechanic_from_effect, get_ability_mechanic,
-        AttackCostCondition, Mechanic, SimpleAction, EFFECT_MECHANIC_MAP,
+        handle_damage_only, handle_knockouts, AttackCostCondition, Mechanic, SimpleAction,
+        EFFECT_MECHANIC_MAP,
     },
     card_ids::CardId,
     effects::{CardEffect, TurnEffect},
@@ -92,7 +93,7 @@ pub fn ultra_beast_names() -> &'static [&'static str] {
     &ULTRA_BEAST_NAMES
 }
 
-pub fn to_playable_card(card: &crate::models::Card, played_this_turn: bool) -> PlayedCard {
+pub fn to_playable_card(card: &Card, played_this_turn: bool) -> PlayedCard {
     let base_hp = match card {
         Card::Pokemon(pokemon_card) => pokemon_card.hp,
         Card::Trainer(trainer_card) => {
@@ -164,7 +165,7 @@ pub(crate) fn on_evolve(
                     amount: *amount,
                     cure_status: false,
                 })
-                .chain(std::iter::once(SimpleAction::Noop))
+                .chain(iter::once(SimpleAction::Noop))
                 .collect();
 
             if possible_moves.len() > 1 {
@@ -381,7 +382,7 @@ pub(crate) fn on_end_turn(player_ending_turn: usize, state: &mut State) {
         // The opponent is the source of the delayed damage (they used the attack that caused it)
         let opponent = (player_ending_turn + 1) % 2;
         // Deferred knockout check — see the comment on `apply_deceptive_needle_damage` below.
-        crate::actions::handle_damage_only(
+        handle_damage_only(
             state,
             (opponent, 0), // Opponent's active Pokemon as the source
             &[(total_delayed_damage, player_ending_turn, 0)], // Target is current player's active
@@ -418,7 +419,7 @@ pub(crate) fn on_end_turn(player_ending_turn: usize, state: &mut State) {
             amount, target_player, target_in_play_idx
         );
         // Deferred knockout check — see the comment on `apply_deceptive_needle_damage` below.
-        crate::actions::handle_damage_only(
+        handle_damage_only(
             state,
             (source_player, 0),
             &[(amount, target_player, target_in_play_idx)],
@@ -455,7 +456,7 @@ pub(crate) fn on_end_turn(player_ending_turn: usize, state: &mut State) {
         );
         let remaining_hp = target.get_remaining_hp();
         target.apply_damage(remaining_hp);
-        crate::actions::handle_knockouts(state, (source_player, 0), false);
+        handle_knockouts(state, (source_player, 0), false);
     }
 
     // Discard Metal Core Barrier from the opponent's Pokémon at the end of this player's turn.
@@ -610,7 +611,7 @@ fn apply_deceptive_needle_damage(player_ending_turn: usize, state: &mut State) {
         return;
     }
     debug!("Deceptive Needle: Doing 10 damage to opponent's Active Pokémon");
-    crate::actions::handle_damage_only(
+    handle_damage_only(
         state,
         (player_ending_turn, 0),
         &[(10, opponent, 0)],
@@ -668,7 +669,7 @@ fn apply_bad_dreams_damage(darkrai_owner: usize, state: &mut State) {
             darkrai_owner, amount
         );
         // Deferred knockout check — see the comment on `apply_deceptive_needle_damage` below.
-        crate::actions::handle_damage_only(
+        handle_damage_only(
             state,
             (darkrai_owner, darkrai_idx),
             &[(amount, opponent, 0)],
@@ -849,8 +850,8 @@ fn get_ability_damage_reduction(
     state: &State,
     attacking_player: usize,
     target_player: usize,
-    receiving_pokemon: &crate::models::PlayedCard,
-    attacking_pokemon: &crate::models::PlayedCard,
+    receiving_pokemon: &PlayedCard,
+    attacking_pokemon: &PlayedCard,
     is_from_active_attack: bool,
 ) -> u32 {
     if !is_from_active_attack {
@@ -992,7 +993,7 @@ fn has_arceus_in_play(state: &State, player: usize) -> bool {
 fn get_ability_damage_increase(
     state: &State,
     attacking_player: usize,
-    attacking_pokemon: &crate::models::PlayedCard,
+    attacking_pokemon: &PlayedCard,
     is_active_to_active: bool,
 ) -> u32 {
     if !is_active_to_active {
@@ -1076,7 +1077,7 @@ fn get_increased_turn_effect_modifiers(
     is_active_to_active: bool,
     target_is_ex: bool,
     attacker_is_eevee_evolution: bool,
-    attacking_pokemon: &crate::models::PlayedCard,
+    attacking_pokemon: &PlayedCard,
 ) -> u32 {
     if !is_active_to_active {
         return 0;
@@ -1166,7 +1167,7 @@ fn get_increased_any_opponent_pokemon_modifiers(
 }
 
 fn get_increased_attack_specific_modifiers(
-    attacking_pokemon: &crate::models::PlayedCard,
+    attacking_pokemon: &PlayedCard,
     is_active_to_active: bool,
     attack_name: Option<&str>,
 ) -> u32 {
@@ -1222,7 +1223,7 @@ fn get_reduced_from_ex_card_effect_modifiers(
     state: &State,
     is_active_to_active: bool,
     target_player: usize,
-    attacking_pokemon: &crate::models::PlayedCard,
+    attacking_pokemon: &PlayedCard,
 ) -> u32 {
     if !is_active_to_active || !attacking_pokemon.card.is_ex() {
         return 0;
@@ -1243,7 +1244,7 @@ fn get_reduced_from_ex_card_effect_modifiers(
 /// and is applied before Weakness. Ability and status damage is not an attack and is not cut.
 /// Also covers a named-attack cut on its own user (`ReducedDamageForAttack`, Deoxys's Psycho Boost).
 fn get_attacker_reduced_attack_damage(
-    attacking_pokemon: &crate::models::PlayedCard,
+    attacking_pokemon: &PlayedCard,
     is_from_active_attack: bool,
     is_against_opponent: bool,
     attack_name: Option<&str>,
@@ -1288,8 +1289,8 @@ fn get_increased_vulnerability_modifiers(
 fn get_turn_effect_damage_reduction(
     state: &State,
     target_player: usize,
-    target_pokemon: &crate::models::PlayedCard,
-    attacking_ref: (usize, &crate::models::PlayedCard),
+    target_pokemon: &PlayedCard,
+    attacking_ref: (usize, &PlayedCard),
     is_from_active_attack: bool,
 ) -> u32 {
     let (attacking_player, attacking_pokemon) = attacking_ref;
@@ -1387,7 +1388,7 @@ fn get_weakness_application(
     state: &State,
     is_active_to_active: bool,
     target_player: usize,
-    attacking_pokemon: &crate::models::PlayedCard,
+    attacking_pokemon: &PlayedCard,
     context: DamageModifierContext<'_>,
 ) -> WeaknessApplication {
     if !is_active_to_active || attack_effect_ignores_weakness(context) {
@@ -1401,7 +1402,7 @@ fn get_weakness_application(
 fn weakness_application_against(
     state: &State,
     receiving: &PlayedCard,
-    attacking_pokemon: &crate::models::PlayedCard,
+    attacking_pokemon: &PlayedCard,
 ) -> WeaknessApplication {
     if receiving
         .get_active_effects()
@@ -2332,7 +2333,8 @@ pub(crate) fn on_attack_knockout(
 // Test Colorless is wildcard when counting energy
 #[cfg(test)]
 mod tests {
-    use crate::{card_ids::CardId, database::get_card_by_enum};
+
+    use crate::{card_ids::CardId, database::get_card_by_enum, effects::CardEffect};
 
     use super::*;
 
@@ -2542,7 +2544,7 @@ mod tests {
         state.in_play_pokemon[1][0]
             .as_mut()
             .unwrap()
-            .add_effect(crate::effects::CardEffect::ReducedDamage { amount: 50 }, 1);
+            .add_effect(CardEffect::ReducedDamage { amount: 50 }, 1);
 
         // Act
         let damage_with_stiffen = modify_damage(

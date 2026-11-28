@@ -2,8 +2,8 @@ use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
     database::get_card_by_enum,
-    models::{Card, EnergyType, PlayedCard},
-    test_support::get_test_game_with_board,
+    models::{Card, EnergyType, PlayedCard, TrainerType},
+    test_support::{attack_action, get_test_game_with_board},
     Game,
 };
 
@@ -69,7 +69,7 @@ fn test_dig_up_pulls_two_tools_from_the_discard_pile() {
     assert_eq!(state.hands[0].len(), 2, "two Tools should come back");
     assert!(state.hands[0].iter().all(|card| matches!(
         card,
-        Card::Trainer(t) if t.trainer_card_type == deckgym::models::TrainerType::Tool
+        Card::Trainer(t) if t.trainer_card_type == TrainerType::Tool
     )));
     assert_eq!(
         state.discard_piles[0].len(),
@@ -184,7 +184,7 @@ fn test_stance_prevents_damage_until_end_of_opponents_next_turn() {
 
     game.apply_action(&Action {
         actor: 1,
-        action: deckgym::test_support::attack_action(CardId::A3135Toucannon, 0),
+        action: attack_action(CardId::A3135Toucannon, 0),
         is_stack: false,
     });
 

@@ -2,7 +2,7 @@ use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
     database::get_card_by_enum,
-    models::{Card, EnergyType},
+    models::{Card, EnergyType, TrainerType},
     test_support::{get_initialized_game, init_random_players},
 };
 
@@ -46,7 +46,7 @@ fn test_no_supporter_or_evolutions_in_first_turns() {
             panic!("Evolution played in first 2 turns");
         }
         if let SimpleAction::Play { trainer_card } = action.action {
-            if trainer_card.trainer_card_type == deckgym::models::TrainerType::Supporter {
+            if trainer_card.trainer_card_type == TrainerType::Supporter {
                 panic!("Supporter card played in first 2 turns");
             }
         }

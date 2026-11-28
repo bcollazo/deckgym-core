@@ -2,7 +2,7 @@
 //! stdin/stdout. See `docs/bot-protocol.md` for the wire protocol this implements.
 
 use std::{
-    fmt,
+    fmt, io,
     io::{BufRead, BufReader, Write},
     process::{Child, ChildStdin, Command, Stdio},
     sync::mpsc::{self, Receiver, RecvTimeoutError},
@@ -215,7 +215,7 @@ impl ExternalPlayer {
     }
 }
 
-fn write_line(stdin: &mut impl Write, value: &Value) -> std::io::Result<()> {
+fn write_line(stdin: &mut impl Write, value: &Value) -> io::Result<()> {
     // Serialize before writing: formatting a Value directly into an unbuffered
     // pipe can issue a system call for every JSON token.
     let mut line = serde_json::to_vec(value)?;
@@ -308,6 +308,8 @@ impl Drop for ExternalPlayer {
 
 #[cfg(test)]
 mod pipe_write_tests {
+    use std::io;
+
     use super::*;
     #[derive(Default)]
     struct CountingWriter {
@@ -316,12 +318,12 @@ mod pipe_write_tests {
         flushes: usize,
     }
     impl Write for CountingWriter {
-        fn write(&mut self, data: &[u8]) -> std::io::Result<usize> {
+        fn write(&mut self, data: &[u8]) -> io::Result<usize> {
             self.writes += 1;
             self.bytes.extend_from_slice(data);
             Ok(data.len())
         }
-        fn flush(&mut self) -> std::io::Result<()> {
+        fn flush(&mut self) -> io::Result<()> {
             self.flushes += 1;
             Ok(())
         }

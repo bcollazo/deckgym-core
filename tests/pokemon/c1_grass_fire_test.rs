@@ -1,9 +1,11 @@
 use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
+    database::get_card_by_enum,
     models::{EnergyType, PlayedCard},
     test_support::{attack_action, get_initialized_game_with_board, get_test_game_with_board},
 };
+use std::collections::BTreeSet;
 
 fn attack(game: &mut deckgym::Game<'static>, card_id: CardId) {
     game.apply_action(&Action {
@@ -56,7 +58,7 @@ fn test_amoonguss_astonish_shuffles_a_random_hand_card_back() {
 /// Volcanion - Dynamite Steam: flip 2 coins, 110 damage for each heads.
 #[test]
 fn test_volcanion_dynamite_steam_damage_scales_with_heads() {
-    let mut seen = std::collections::BTreeSet::new();
+    let mut seen = BTreeSet::new();
     for seed in 0..40 {
         let mut game = get_initialized_game_with_board(
             seed,
@@ -136,8 +138,8 @@ fn test_venusaur_sunny_heal_heals_active_once_per_turn() {
 }
 
 /// Scorbunny's Rabbit Jumping: damage dealt over many seeds, with `raboots` benched.
-fn rabbit_jumping_damages(raboots: Vec<CardId>) -> std::collections::BTreeSet<u32> {
-    let mut seen = std::collections::BTreeSet::new();
+fn rabbit_jumping_damages(raboots: Vec<CardId>) -> BTreeSet<u32> {
+    let mut seen = BTreeSet::new();
     for seed in 0..300 {
         let mut board =
             vec![PlayedCard::from_id(CardId::C1022Scorbunny)
@@ -226,9 +228,9 @@ fn test_vespiquen_honey_rush_does_50_per_sweet_honey_in_hand() {
             vec![PlayedCard::from_id(CardId::B4197WailordEx)],
         );
         let mut state = game.get_state_clone();
-        state.hands[0] = vec![deckgym::database::get_card_by_enum(CardId::A1001Bulbasaur)];
+        state.hands[0] = vec![get_card_by_enum(CardId::A1001Bulbasaur)];
         for _ in 0..honey_count {
-            state.hands[0].push(deckgym::database::get_card_by_enum(CardId::C1119SweetHoney));
+            state.hands[0].push(get_card_by_enum(CardId::C1119SweetHoney));
         }
         game.set_state(state);
 

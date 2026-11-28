@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::{collections::HashSet, sync::Arc};
 
 use deckgym::{
     actions::{Action, SimpleAction},
@@ -298,7 +298,7 @@ fn test_sada_attaches_energies_and_clears_discard() {
         .as_ref()
         .expect("Active should exist");
     assert_eq!(active.attached_energy.len(), 3);
-    let attached: std::collections::HashSet<_> = active.attached_energy.iter().collect();
+    let attached: HashSet<_> = active.attached_energy.iter().collect();
     assert!(attached.contains(&EnergyType::Fire));
     assert!(attached.contains(&EnergyType::Water));
     assert!(attached.contains(&EnergyType::Grass));

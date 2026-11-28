@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::{collections::BTreeSet, sync::Arc};
 
 use crate::{
     actions::{abilities::AbilityMechanic, SimpleAction},
@@ -1226,7 +1226,7 @@ fn can_play_rising_star(
     state: &State,
     trainer_card: &Arc<TrainerCard>,
 ) -> Option<Vec<SimpleAction>> {
-    let types: std::collections::BTreeSet<_> = state
+    let types: BTreeSet<_> = state
         .enumerate_in_play_pokemon(state.current_player)
         .flat_map(|(_, p)| p.get_energy_types())
         .collect();

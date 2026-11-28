@@ -1,6 +1,9 @@
 use deckgym::{
-    gameplay_stats_collector::GameplayStatsCollector, players::PlayerCode,
-    simulate::initialize_logger, simulation_event_handler::StatsCollector, Simulation,
+    gameplay_stats_collector::{AggregatedStats, GameplayStatsCollector},
+    players::PlayerCode,
+    simulate::initialize_logger,
+    simulation_event_handler::StatsCollector,
+    Simulation,
 };
 use log::warn;
 use num_format::{Locale, ToFormattedString};
@@ -60,7 +63,7 @@ fn main() {
     }
 }
 
-fn print_stats(stats: &deckgym::gameplay_stats_collector::AggregatedStats) {
+fn print_stats(stats: &AggregatedStats) {
     warn!("=== Gameplay Statistics Summary ===");
     warn!(
         "Total games: {}",

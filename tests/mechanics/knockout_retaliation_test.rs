@@ -2,7 +2,7 @@ use deckgym::{
     actions::Action,
     card_ids::CardId,
     models::{EnergyType, PlayedCard},
-    test_support::{attack_action, get_test_game_with_board},
+    test_support::{attack_action, get_initialized_game_with_board, get_test_game_with_board},
 };
 
 /// Player 0's Toucannon (140 HP, Colorless) uses Drill Peck (70 damage, [C]) into whatever
@@ -116,7 +116,7 @@ fn test_perish_body_can_knock_out_the_attacker() {
     let mut saw_attacker_survive = false;
 
     for seed in 0..40u64 {
-        let mut game = deckgym::test_support::get_initialized_game_with_board(
+        let mut game = get_initialized_game_with_board(
             seed,
             0,
             3,
@@ -167,7 +167,7 @@ fn test_shattering_crystal_can_deny_the_knockout_point() {
     let mut saw_point_scored = false;
 
     for seed in 0..40u64 {
-        let mut game = deckgym::test_support::get_initialized_game_with_board(
+        let mut game = get_initialized_game_with_board(
             seed,
             0,
             3,

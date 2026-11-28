@@ -1,5 +1,5 @@
 use core::panic;
-use std::sync::Arc;
+use std::{collections::HashSet, iter, mem, sync::Arc};
 
 use log::debug;
 use rand::{rngs::StdRng, Rng};
@@ -13,6 +13,7 @@ use crate::{
         apply_trainer_action::forecast_trainer_action,
         effect_ability_mechanic_map::ability_mechanic_from_effect,
         outcomes::Outcomes,
+        resolve_pending_coin_reflip,
         shared_mutations::{
             pokemon_search_outcomes, search_and_bench_by_name, tool_search_outcomes,
         },
@@ -421,7 +422,7 @@ fn forecast_ability_by_mechanic(
 fn coin_reflip_ability() -> Outcomes {
     Outcomes::single_fn(move |rng, state, _action| {
         if let Some(pending) = state.take_pending_coin_reflip() {
-            crate::actions::resolve_pending_coin_reflip(rng, state, pending, true);
+            resolve_pending_coin_reflip(rng, state, pending, true);
         }
     })
 }
@@ -829,7 +830,7 @@ fn take_items_from_top_of_deck(amount: usize) -> Outcomes {
 /// pile, so each distinct candidate becomes a choice on the move-generation stack.
 fn put_supporter_from_discard_to_hand() -> Outcomes {
     Outcomes::single_fn(|_rng, state, action| {
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = HashSet::new();
         let choices: Vec<SimpleAction> = state.discard_piles[action.actor]
             .iter()
             .filter(|card| {
@@ -849,7 +850,7 @@ fn put_supporter_from_discard_to_hand() -> Outcomes {
 fn opponent_shuffle_hand_and_draw_per_remaining_point() -> Outcomes {
     Outcomes::single_fn(|rng, state, action| {
         let opponent = (action.actor + 1) % 2;
-        let hand: Vec<Card> = std::mem::take(&mut state.hands[opponent]);
+        let hand: Vec<Card> = mem::take(&mut state.hands[opponent]);
         state.decks[opponent].cards.extend(hand);
         state.decks[opponent].shuffle(false, rng);
         let remaining_points = POINTS_TO_WIN.saturating_sub(state.points[opponent]);
@@ -964,7 +965,7 @@ fn move_all_typed_energy_to_self(self_idx: usize, energy_type: EnergyType) -> Ou
         if let Some(pokemon) = state.in_play_pokemon[action.actor][self_idx].as_mut() {
             pokemon
                 .attached_energy
-                .extend(std::iter::repeat_n(energy_type, gathered));
+                .extend(iter::repeat_n(energy_type, gathered));
         }
     })
 }
@@ -1141,7 +1142,7 @@ fn discard_from_hand_to_draw_card() -> Outcomes {
         state.queue_draw_action(action.actor, 1);
         // Push discard choices (executed first since pushed last onto LIFO stack)
         let hand_cards: Vec<Card> = state.hands[action.actor].to_vec();
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = HashSet::new();
         let choices: Vec<SimpleAction> = hand_cards
             .into_iter()
             .filter(|card| seen.insert(card.clone()))
@@ -1239,6 +1240,8 @@ fn move_all_typed_energy_from_bench_to_active(
 
 #[cfg(test)]
 mod tests {
+    use std::panic;
+
     use super::*;
 
     #[test]
@@ -1253,7 +1256,7 @@ mod tests {
             energy_type: EnergyType::Lightning,
         };
 
-        let result = std::panic::catch_unwind(|| {
+        let result = panic::catch_unwind(|| {
             forecast_ability_by_mechanic(&mechanic, &state, &action, 1);
         });
         assert!(result.is_ok());

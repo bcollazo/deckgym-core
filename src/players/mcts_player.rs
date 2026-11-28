@@ -1,5 +1,5 @@
 use rand::{rngs::StdRng, Rng};
-use std::fmt::Debug;
+use std::{f64::consts::SQRT_2, fmt, fmt::Debug};
 
 use super::{Player, RandomPlayer};
 use crate::{
@@ -8,7 +8,7 @@ use crate::{
     Deck, Game, State,
 };
 
-const EXPLORATION_CONSTANT: f64 = std::f64::consts::SQRT_2;
+const EXPLORATION_CONSTANT: f64 = SQRT_2;
 
 pub struct MctsPlayer {
     pub deck: Deck,
@@ -59,7 +59,7 @@ impl Player for MctsPlayer {
 }
 
 impl Debug for MctsPlayer {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "MctsPlayer with {} iterations", self.iterations)
     }
 }

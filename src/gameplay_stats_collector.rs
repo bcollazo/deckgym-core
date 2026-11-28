@@ -1,9 +1,13 @@
-use std::collections::{HashMap, HashSet};
+use std::{
+    any::Any,
+    collections::{HashMap, HashSet},
+};
 use uuid::Uuid;
 
 use crate::{
     actions::{Action, SimpleAction},
     simulation_event_handler::SimulationEventHandler,
+    state::GameOutcome,
     State,
 };
 
@@ -287,12 +291,7 @@ impl SimulationEventHandler for GameplayStatsCollector {
         }
     }
 
-    fn on_game_end(
-        &mut self,
-        _game_id: Uuid,
-        state: State,
-        _result: Option<crate::state::GameOutcome>,
-    ) {
+    fn on_game_end(&mut self, _game_id: Uuid, state: State, _result: Option<GameOutcome>) {
         // Track game length
         self.game_length_sum += state.turn_count as f64;
 
@@ -303,8 +302,7 @@ impl SimulationEventHandler for GameplayStatsCollector {
     // Statistics are computed on-demand via compute_stats()
 
     fn merge(&mut self, other: &dyn SimulationEventHandler) {
-        if let Some(other_collector) =
-            (other as &dyn std::any::Any).downcast_ref::<GameplayStatsCollector>()
+        if let Some(other_collector) = (other as &dyn Any).downcast_ref::<GameplayStatsCollector>()
         {
             // Merge game counts
             self.num_games += other_collector.num_games;

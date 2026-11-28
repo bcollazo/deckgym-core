@@ -1,5 +1,5 @@
 use deckgym::{
-    actions::Action,
+    actions::{Action, SimpleAction},
     card_ids::CardId,
     database::get_card_by_enum,
     models::{Card, EnergyType, PlayedCard},
@@ -212,7 +212,7 @@ fn test_hexing_flight_full_damage_after_moving_from_bench() {
 
     game.apply_action(&Action {
         actor: 0,
-        action: deckgym::actions::SimpleAction::Activate {
+        action: SimpleAction::Activate {
             player: 0,
             in_play_idx: 1,
         },

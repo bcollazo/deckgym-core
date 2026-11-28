@@ -4,11 +4,12 @@ use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
     database::get_card_by_enum,
-    models::{Card, PlayedCard},
+    models::{Card, PlayedCard, TrainerCard},
+    state::GameOutcome,
     test_support::get_initialized_game,
 };
 
-fn trainer_from_id(card_id: CardId) -> Arc<deckgym::models::TrainerCard> {
+fn trainer_from_id(card_id: CardId) -> Arc<TrainerCard> {
     match get_card_by_enum(card_id) {
         Card::Trainer(trainer_card) => trainer_card,
         _ => panic!("Expected trainer card"),
@@ -346,7 +347,7 @@ fn test_guzma_double_ko_wins_immediately() {
 
     let state = game.get_state_clone();
     assert_eq!(state.points[0], 2);
-    assert_eq!(state.winner, Some(deckgym::state::GameOutcome::Win(0)));
+    assert_eq!(state.winner, Some(GameOutcome::Win(0)));
 }
 
 #[test]

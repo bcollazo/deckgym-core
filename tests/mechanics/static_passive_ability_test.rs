@@ -2,7 +2,7 @@ use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
     database::get_card_by_enum,
-    models::{EnergyType, PlayedCard, StatusCondition},
+    models::{Card, EnergyType, PlayedCard, StatusCondition},
     test_support::get_test_game_with_board,
 };
 
@@ -114,7 +114,7 @@ fn test_heal_block_stops_potion_healing_on_both_sides() {
     game.set_state(state);
 
     let potion = match get_card_by_enum(CardId::PA001Potion) {
-        deckgym::models::Card::Trainer(trainer_card) => trainer_card,
+        Card::Trainer(trainer_card) => trainer_card,
         _ => unreachable!(),
     };
     game.apply_action(&Action {
