@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
@@ -7,7 +9,7 @@ use deckgym::{
     Game,
 };
 
-fn field_blower_trainer() -> TrainerCard {
+fn field_blower_trainer() -> Arc<TrainerCard> {
     match get_card_by_enum(CardId::B3147FieldBlower) {
         Card::Trainer(card) => card,
         _ => panic!("Expected Field Blower to be a trainer card"),

@@ -4,6 +4,8 @@
 //! Everything here drives the public `Game` API, in the style of
 //! `test_raikou_rocky_helmet_promotion_order`.
 
+use std::sync::Arc;
+
 use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
@@ -15,7 +17,7 @@ use deckgym::{
     Game,
 };
 
-fn trainer_from_id(card_id: CardId) -> deckgym::models::TrainerCard {
+fn trainer_from_id(card_id: CardId) -> Arc<deckgym::models::TrainerCard> {
     match get_card_by_enum(card_id) {
         Card::Trainer(trainer_card) => trainer_card,
         _ => panic!("Expected trainer card"),

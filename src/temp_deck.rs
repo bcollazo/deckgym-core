@@ -365,7 +365,7 @@ fn generate_evolution_line_deck(
         .iter()
         .filter_map(|c| {
             if let Card::Pokemon(p) = c {
-                Some(p)
+                Some(p.as_ref())
             } else {
                 None
             }

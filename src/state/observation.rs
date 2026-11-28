@@ -1,7 +1,9 @@
 //! Read-only public rule context for agents; deliberately excludes hands and deck contents.
+use std::sync::Arc;
+
 use super::{PendingCoinReflip, State};
 use crate::effects::{CardEffect, TurnEffect};
-use crate::models::{Attack, Card, EnergyType};
+use crate::models::{Attack, Card, EnergyType, TrainerCard, TrainerType};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -115,14 +117,14 @@ impl State {
     pub fn agent_snapshot(&self, viewer: usize, actions: &[crate::actions::Action]) -> State {
         assert!(viewer < 2 && actions.iter().all(|a| a.actor == viewer));
         let mut snapshot = self.clone();
-        let unknown = Card::Trainer(crate::models::TrainerCard {
+        let unknown = Card::Trainer(Arc::new(TrainerCard {
             id: "UNKNOWN".into(),
             name: "Unknown".into(),
-            trainer_card_type: crate::models::TrainerType::Item,
+            trainer_card_type: TrainerType::Item,
             effect: String::new(),
             rarity: String::new(),
             booster_pack: String::new(),
-        });
+        }));
         snapshot.hands[1 - viewer].fill(unknown.clone());
         for deck in &mut snapshot.decks {
             deck.cards.fill(unknown.clone());

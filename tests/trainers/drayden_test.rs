@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
@@ -7,7 +9,7 @@ use deckgym::{
     Game,
 };
 
-fn make_trainer_card(card_id: CardId) -> deckgym::models::TrainerCard {
+fn make_trainer_card(card_id: CardId) -> Arc<deckgym::models::TrainerCard> {
     get_card_by_enum(card_id).as_trainer()
 }
 

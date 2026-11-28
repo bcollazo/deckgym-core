@@ -133,7 +133,7 @@ fn print_database(card_map: &IndexMap<String, Card>) {
     println!("// This is code generated from the database.json by card_enum_generator.rs. Do not edit manually.");
     println!();
     println!("use std::collections::HashMap;");
-    println!("use std::sync::LazyLock;");
+    println!("use std::sync::{{Arc, LazyLock}};");
     println!();
     println!("use crate::{{");
     println!("    card_ids::CardId,");
@@ -181,7 +181,7 @@ fn print_database(card_map: &IndexMap<String, Card>) {
 fn print_card_insert(enum_name: &str, card: &Card) {
     match card {
         Card::Pokemon(pokemon_card) => {
-            println!("    map.insert(CardId::{enum_name}, Card::Pokemon(PokemonCard {{");
+            println!("    map.insert(CardId::{enum_name}, Card::Pokemon(Arc::new(PokemonCard {{");
             println!("            id: \"{}\".to_string(),", pokemon_card.id);
             println!("            name: \"{}\".to_string(),", pokemon_card.name);
             println!("            stage: {},", pokemon_card.stage);
@@ -219,10 +219,10 @@ fn print_card_insert(enum_name: &str, card: &Card) {
                 "            booster_pack: \"{}\".to_string(),",
                 pokemon_card.booster_pack
             );
-            println!("        }}));");
+            println!("        }})));");
         }
         Card::Trainer(trainer_card) => {
-            println!("    map.insert(CardId::{enum_name}, Card::Trainer(TrainerCard {{");
+            println!("    map.insert(CardId::{enum_name}, Card::Trainer(Arc::new(TrainerCard {{");
             println!("            id: \"{}\".to_string(),", trainer_card.id);
             println!("            name: \"{}\".to_string(),", trainer_card.name);
             println!(
@@ -241,7 +241,7 @@ fn print_card_insert(enum_name: &str, card: &Card) {
                 "            trainer_card_type: TrainerType::{:?},",
                 trainer_card.trainer_card_type
             );
-            println!("        }}));");
+            println!("        }})));");
         }
     }
     // TODO: AttackIds and AbilitiesIds

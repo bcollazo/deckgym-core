@@ -1,5 +1,6 @@
 use core::fmt;
 use std::hash::{Hash, Hasher};
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
@@ -176,8 +177,11 @@ impl Hash for TrainerCard {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Card {
-    Pokemon(PokemonCard),
-    Trainer(TrainerCard),
+    // Card data is immutable and shared: `State` holds many `Card`s and is cloned constantly
+    // during search, so cloning a `Card` must be a reference-count bump, not a deep copy of its
+    // name, effect text and attacks. Use `Arc::make_mut` in the rare place that edits one.
+    Pokemon(Arc<PokemonCard>),
+    Trainer(Arc<TrainerCard>),
 }
 impl Hash for Card {
     fn hash<H: Hasher>(&self, state: &mut H) {
@@ -300,7 +304,7 @@ impl Card {
         }
     }
 
-    pub fn as_trainer(&self) -> TrainerCard {
+    pub fn as_trainer(&self) -> Arc<TrainerCard> {
         match self {
             Card::Trainer(trainer_card) => trainer_card.clone(),
             _ => panic!("Card is not a Trainer"),

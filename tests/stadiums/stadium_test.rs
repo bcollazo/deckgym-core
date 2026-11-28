@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
@@ -6,7 +8,7 @@ use deckgym::{
     test_support::{attack_action, get_initialized_game, get_test_game_with_board, play_trainer},
 };
 
-fn trainer_from_id(card_id: CardId) -> deckgym::models::TrainerCard {
+fn trainer_from_id(card_id: CardId) -> Arc<deckgym::models::TrainerCard> {
     match get_card_by_enum(card_id) {
         Card::Trainer(trainer_card) => trainer_card,
         _ => panic!("Expected trainer card"),
@@ -1004,7 +1006,7 @@ fn test_bounded_field_doubles_all_modifiers_including_red() {
 
 fn can_play(game: &deckgym::Game<'static>, card_id: CardId) -> bool {
     let (_actor, actions) = game.get_state_clone().generate_possible_actions();
-    let name = trainer_from_id(card_id).name;
+    let name = trainer_from_id(card_id).name.clone();
     actions.iter().any(|action| match &action.action {
         SimpleAction::Play { trainer_card } => trainer_card.name == name,
         _ => false,

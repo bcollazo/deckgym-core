@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
@@ -6,7 +8,7 @@ use deckgym::{
     test_support::get_initialized_game,
 };
 
-fn make_boss_trainer_card() -> TrainerCard {
+fn make_boss_trainer_card() -> Arc<TrainerCard> {
     get_card_by_enum(CardId::B4a071TeamRocketsBoss).as_trainer()
 }
 

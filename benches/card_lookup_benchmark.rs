@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use std::collections::HashMap;
 
 use criterion::{black_box, criterion_group, criterion_main, Criterion};
@@ -38,7 +40,7 @@ fn lazy_static_map_approach(id: &str) -> Option<CardId> {
 }
 
 lazy_static! {
-    static ref BULBASAUR: Card = Card::Pokemon(PokemonCard {
+    static ref BULBASAUR: Card = Card::Pokemon(Arc::new(PokemonCard {
         id: "A1 001".to_string(),
         name: "Bulbasaur".to_string(),
         stage: 0,
@@ -57,7 +59,7 @@ lazy_static! {
         retreat_cost: vec![EnergyType::Colorless],
         rarity: "◇".to_string(),
         booster_pack: "Genetic Apex (A1) Mewtwo".to_string(),
-    });
+    }));
 }
 
 pub fn get_card_lazy_map(id: CardId) -> &'static Card {
@@ -69,7 +71,7 @@ pub fn get_card_lazy_map(id: CardId) -> &'static Card {
 
 pub fn get_card_create(id: CardId) -> Card {
     match id {
-        CardId::A1001Bulbasaur => Card::Pokemon(PokemonCard {
+        CardId::A1001Bulbasaur => Card::Pokemon(Arc::new(PokemonCard {
             id: "A1 001".to_string(),
             name: "Bulbasaur".to_string(),
             stage: 0,
@@ -88,7 +90,7 @@ pub fn get_card_create(id: CardId) -> Card {
             retreat_cost: vec![EnergyType::Colorless],
             rarity: "◇".to_string(),
             booster_pack: "Genetic Apex (A1) Mewtwo".to_string(),
-        }),
+        })),
         _ => panic!("Card not found"),
     }
 }

@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use crate::{
     actions::{abilities::AbilityMechanic, SimpleAction},
     card_ids::CardId,
@@ -21,7 +23,7 @@ use crate::{
 };
 
 /// Helper function to check if a trainer card can be played and return the appropriate action
-fn can_play_trainer(_state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_trainer(_state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     Some(vec![SimpleAction::Play {
         trainer_card: trainer_card.clone(),
     }])
@@ -35,7 +37,7 @@ fn cannot_play_trainer() -> Option<Vec<SimpleAction>> {
 /// Generate possible actions for a trainer card.
 pub fn generate_possible_trainer_actions(
     state: &State,
-    trainer_card: &TrainerCard,
+    trainer_card: &Arc<TrainerCard>,
 ) -> Option<Vec<SimpleAction>> {
     if state.turn_count == 0 {
         return cannot_play_trainer(); // No trainers on initial setup phase
@@ -61,7 +63,7 @@ pub fn generate_possible_trainer_actions(
 /// card_validation module can do "feature detection", and know if a card is implemented.
 pub fn trainer_move_generation_implementation(
     state: &State,
-    trainer_card: &TrainerCard,
+    trainer_card: &Arc<TrainerCard>,
 ) -> Option<Vec<SimpleAction>> {
     // Pokemon tools can be played if there is a space in the mat for them.
     if trainer_card.trainer_card_type == TrainerType::Tool {
@@ -232,7 +234,7 @@ pub fn trainer_move_generation_implementation(
 
 /// Lt. Surge: "Move all [L] Energy from your Benched Pokémon to your Raichu, Electrode, or
 /// Electabuzz in the Active Spot." Needs a matching Active and at least one [L] Energy on the Bench.
-fn can_play_lt_surge(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_lt_surge(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let active_matches = state
         .maybe_get_active(state.current_player)
         .is_some_and(|p| LT_SURGE_TARGETS.contains(&p.get_name().as_str()));
@@ -249,7 +251,7 @@ fn can_play_lt_surge(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Si
 /// Budding Expeditioner: "Put your Mew ex in the Active Spot into your hand."
 fn can_play_budding_expeditioner(
     state: &State,
-    trainer_card: &TrainerCard,
+    trainer_card: &Arc<TrainerCard>,
 ) -> Option<Vec<SimpleAction>> {
     let active_is_mew_ex = state
         .maybe_get_active(state.current_player)
@@ -262,7 +264,10 @@ fn can_play_budding_expeditioner(
 }
 
 /// Pokémon Flute: "Put a Basic Pokémon from your opponent's discard pile onto their Bench."
-fn can_play_pokemon_flute(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_pokemon_flute(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
     let opponent = (state.current_player + 1) % 2;
     let has_basic = state.discard_piles[opponent]
         .iter()
@@ -279,7 +284,10 @@ fn can_play_pokemon_flute(state: &State, trainer_card: &TrainerCard) -> Option<V
 }
 
 /// Fishing Net: "Put a random Basic [W] Pokémon from your discard pile into your hand."
-fn can_play_fishing_net(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_fishing_net(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
     if fishing_net_candidates(state, state.current_player).is_empty() {
         cannot_play_trainer()
     } else {
@@ -288,7 +296,7 @@ fn can_play_fishing_net(state: &State, trainer_card: &TrainerCard) -> Option<Vec
 }
 
 /// Acerola: needs one of the actor's Palossand or Mimikyu to have damage on it.
-fn can_play_acerola(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_acerola(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     if acerola_targets(state, state.current_player).is_empty() {
         cannot_play_trainer()
     } else {
@@ -297,7 +305,10 @@ fn can_play_acerola(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Sim
 }
 
 /// Beast Wall: "You can use this card only if your opponent hasn't gotten any points."
-fn can_play_beast_wall(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_beast_wall(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
     let opponent = (state.current_player + 1) % 2;
     if state.points[opponent] == 0 {
         can_play_trainer(state, trainer_card)
@@ -307,7 +318,10 @@ fn can_play_beast_wall(state: &State, trainer_card: &TrainerCard) -> Option<Vec<
 }
 
 /// Squirt Bottle: "Discard a [R] Energy from your opponent's Active Pokémon."
-fn can_play_squirt_bottle(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_squirt_bottle(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
     let opponent = (state.current_player + 1) % 2;
     let has_fire = state
         .maybe_get_active(opponent)
@@ -320,7 +334,7 @@ fn can_play_squirt_bottle(state: &State, trainer_card: &TrainerCard) -> Option<V
 }
 
 /// Whitney: "Heal 60 damage from 1 of your Miltank..."
-fn can_play_whitney(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_whitney(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let has_miltank = state
         .enumerate_in_play_pokemon(state.current_player)
         .any(|(_, p)| p.get_name() == "Miltank");
@@ -332,7 +346,10 @@ fn can_play_whitney(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Sim
 }
 
 /// Prank Spinner: needs at least one card across both hands to choose from.
-fn can_play_prank_spinner(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_prank_spinner(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
     if state.hands[0].is_empty() && state.hands[1].is_empty() {
         cannot_play_trainer()
     } else {
@@ -342,7 +359,7 @@ fn can_play_prank_spinner(state: &State, trainer_card: &TrainerCard) -> Option<V
 
 /// Juggler: "You can use this card only if your Pokémon in play have 3 or more different types of
 /// Energy attached."
-fn can_play_juggler(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_juggler(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     if distinct_attached_energy_types(state, state.current_player) >= 3 {
         can_play_trainer(state, trainer_card)
     } else {
@@ -351,7 +368,7 @@ fn can_play_juggler(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Sim
 }
 
 /// Check if a Fossil card can be played (requires at least 1 empty bench spot)
-fn can_play_fossil(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_fossil(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let empty_bench_slots: Vec<_> = state.in_play_pokemon[state.current_player]
         .iter()
         .enumerate()
@@ -372,7 +389,7 @@ fn can_play_fossil(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simp
 }
 
 /// Check if a Pokemon tool can be played (requires at least 1 pokemon in play without a tool)
-fn can_play_tool(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_tool(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let valid_targets = enumerate_tool_choices(trainer_card, state, state.current_player).len();
     if valid_targets > 0 {
         Some(vec![SimpleAction::Play {
@@ -385,7 +402,7 @@ fn can_play_tool(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simple
 
 /// Check if a Stadium can be played (only 1 Stadium card per turn, and not if a same-named
 /// Stadium is already active)
-fn can_play_stadium(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_stadium(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     if state.has_played_stadium {
         return cannot_play_trainer();
     }
@@ -417,7 +434,7 @@ fn can_play_stadium(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Sim
 }
 
 /// Check if Potion can be played (requires at least 1 damaged pokemon in play)
-fn can_play_potion(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_potion(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let damaged_count = state
         .enumerate_in_play_pokemon(state.current_player)
         .filter(|(_, x)| x.is_damaged())
@@ -430,7 +447,7 @@ fn can_play_potion(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simp
 }
 
 /// Full Heal needs an Active Pokémon with a Special Condition.
-fn can_play_full_heal(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_full_heal(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let has_condition = state
         .maybe_get_active(state.current_player)
         .is_some_and(|active| active.has_status_condition());
@@ -442,7 +459,10 @@ fn can_play_full_heal(state: &State, trainer_card: &TrainerCard) -> Option<Vec<S
 }
 
 /// Super Potion needs a damaged Pokémon that has Energy attached.
-fn can_play_super_potion(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_super_potion(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
     let has_target = state
         .enumerate_in_play_pokemon(state.current_player)
         .any(|(_, x)| x.is_damaged() && !x.attached_energy.is_empty());
@@ -454,7 +474,7 @@ fn can_play_super_potion(state: &State, trainer_card: &TrainerCard) -> Option<Ve
 }
 
 /// Check if Ilima can be played (requires a damaged Colorless Pokemon in play)
-fn can_play_ilima(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_ilima(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     if !ilima_targets(state, state.current_player).is_empty() {
         can_play_trainer(state, trainer_card)
     } else {
@@ -462,7 +482,10 @@ fn can_play_ilima(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simpl
     }
 }
 
-fn can_play_lucky_ice_pop(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_lucky_ice_pop(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
     if let Some(active) = state.maybe_get_active(state.current_player) {
         if active.is_damaged() {
             return can_play_trainer(state, trainer_card);
@@ -472,7 +495,7 @@ fn can_play_lucky_ice_pop(state: &State, trainer_card: &TrainerCard) -> Option<V
 }
 
 /// Check if Erika can be played (requires at least 1 damaged Grass pokemon in play)
-fn can_play_erika(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_erika(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let damaged_grass_count = state
         .enumerate_in_play_pokemon(state.current_player)
         .filter(|(_, x)| x.is_damaged() && x.is_type(EnergyType::Grass))
@@ -488,7 +511,7 @@ fn can_play_erika(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simpl
 const MARLON_TARGETS: [&str; 2] = ["Carracosta", "Jellicent"];
 
 /// Check if Marlon can be played (requires a damaged Carracosta or Jellicent in play)
-fn can_play_marlon(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_marlon(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let has_valid_target = state
         .enumerate_in_play_pokemon(state.current_player)
         .any(|(_, x)| x.is_damaged() && MARLON_TARGETS.contains(&x.get_name().as_str()));
@@ -500,7 +523,7 @@ fn can_play_marlon(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simp
 }
 
 /// Check if Irida can be played (requires at least 1 damaged pokemon with Water energy attached)
-fn can_play_irida(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_irida(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let damaged_water_count = state
         .enumerate_in_play_pokemon(state.current_player)
         .filter(|(_, x)| x.is_damaged() && x.attached_energy.contains(&EnergyType::Water))
@@ -513,7 +536,7 @@ fn can_play_irida(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simpl
 }
 
 /// Check if Dawn can be played (requires active pokemon and at least 1 benched pokemon with energy)
-fn can_play_dawn(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_dawn(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     if state.maybe_get_active(state.current_player).is_none() {
         return cannot_play_trainer();
     }
@@ -529,7 +552,7 @@ fn can_play_dawn(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simple
 
 fn can_play_elemental_switch(
     state: &State,
-    trainer_card: &TrainerCard,
+    trainer_card: &Arc<TrainerCard>,
 ) -> Option<Vec<SimpleAction>> {
     if state.maybe_get_active(state.current_player).is_none() {
         return cannot_play_trainer();
@@ -555,7 +578,7 @@ fn can_play_elemental_switch(
 /// Check if Pokemon Center Lady can be played (requires at least 1 damaged or status-affected pokemon)
 fn can_play_pokemon_center_lady(
     state: &State,
-    trainer_card: &TrainerCard,
+    trainer_card: &Arc<TrainerCard>,
 ) -> Option<Vec<SimpleAction>> {
     let has_valid_target = state
         .enumerate_in_play_pokemon(state.current_player)
@@ -568,7 +591,7 @@ fn can_play_pokemon_center_lady(
 }
 
 /// Check if Lillie can be played (requires at least 1 damaged Stage 2 pokemon in play)
-fn can_play_lillie(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_lillie(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let damaged_stage2_count = state
         .enumerate_in_play_pokemon(state.current_player)
         .filter(|(_, x)| x.is_damaged() && get_stage(x) == 2)
@@ -581,7 +604,7 @@ fn can_play_lillie(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simp
 }
 
 /// Check if Misty can be played (requires at least 1 water pokemon in play)
-fn can_play_misty(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_misty(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let water_in_player_count = state.num_in_play_of_type(state.current_player, EnergyType::Water);
     if water_in_player_count > 0 {
         can_play_trainer(state, trainer_card)
@@ -591,7 +614,7 @@ fn can_play_misty(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simpl
 }
 
 /// Check if Koga can be played (requires active pokemon to be Weezing or Muk)
-fn can_play_koga(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_koga(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let active_pokemon = &state.maybe_get_active(state.current_player);
     if let Some(played_card) = active_pokemon {
         let card_id =
@@ -607,7 +630,7 @@ fn can_play_koga(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simple
 }
 
 /// Check if Sabrina can be played (requires opponent to have benched pokemon)
-fn can_play_sabrina(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_sabrina(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let opponent = (state.current_player + 1) % 2;
     let opponent_has_bench = state.enumerate_bench_pokemon(opponent).count() > 0;
     if opponent_has_bench {
@@ -618,7 +641,7 @@ fn can_play_sabrina(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Sim
 }
 
 /// Check if Cyrus can be played (requires opponent to have at least 1 damaged bench pokemon)
-fn can_play_cyrus(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_cyrus(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let opponent = (state.current_player + 1) % 2;
     let damaged_bench_count = state
         .enumerate_bench_pokemon(opponent)
@@ -632,7 +655,7 @@ fn can_play_cyrus(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simpl
 }
 
 /// Check if Lana can be played (requires Araquanid in play and opponent to have a benched pokemon)
-fn can_play_lana(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_lana(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let has_araquanid = state
         .enumerate_in_play_pokemon(state.current_player)
         .any(|(_, pokemon)| pokemon.get_name() == "Araquanid");
@@ -646,7 +669,7 @@ fn can_play_lana(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simple
 }
 
 /// Check if Repel can be played (requires opponent's active to be a Basic pokemon)
-fn can_play_repel(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_repel(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let opponent = (state.current_player + 1) % 2;
     let opponent_active = &state.maybe_get_active(opponent);
     let opponent_bench_count = state.enumerate_bench_pokemon(opponent).count();
@@ -658,7 +681,7 @@ fn can_play_repel(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simpl
     cannot_play_trainer()
 }
 
-fn can_play_max_repel(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_max_repel(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let opponent = (state.current_player + 1) % 2;
     let has_stage_2_active = state
         .maybe_get_active(opponent)
@@ -669,7 +692,10 @@ fn can_play_max_repel(state: &State, trainer_card: &TrainerCard) -> Option<Vec<S
     cannot_play_trainer()
 }
 
-fn can_play_rare_candy(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_rare_candy(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
     if state.is_users_first_turn() {
         return cannot_play_trainer();
     }
@@ -694,7 +720,7 @@ fn can_play_rare_candy(state: &State, trainer_card: &TrainerCard) -> Option<Vec<
 /// Check if Pokemon Communication can be played (requires at least 1 Pokemon in hand and 1 in deck)
 fn can_play_pokemon_communication(
     state: &State,
-    trainer_card: &TrainerCard,
+    trainer_card: &Arc<TrainerCard>,
 ) -> Option<Vec<SimpleAction>> {
     let player = state.current_player;
     let has_pokemon_in_hand = state.hands[player]
@@ -712,7 +738,7 @@ fn can_play_pokemon_communication(
 }
 
 /// Check if Gladion can be played (requires possibility of Type: Null or Silvally in deck)
-fn can_play_gladion(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_gladion(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let player = state.current_player;
 
     // Count Type: Null and Silvally in play and discard
@@ -756,7 +782,10 @@ fn can_play_gladion(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Sim
     }
 }
 
-fn can_play_professor_sada(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_professor_sada(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
     let player = state.current_player;
 
     let has_ancient = state.in_play_pokemon[player]
@@ -775,7 +804,7 @@ fn can_play_professor_sada(state: &State, trainer_card: &TrainerCard) -> Option<
 }
 
 /// Check if Lusamine can be played (requires opponent has >= 1 point, player has Ultra Beast, >= 1 energy in discard)
-fn can_play_lusamine(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_lusamine(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let player = state.current_player;
     let opponent = (player + 1) % 2;
 
@@ -803,7 +832,7 @@ fn can_play_lusamine(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Si
 
 /// Check if Volkner can be played (requires an Electivire or Luxray in play and
 /// at least 1 Lightning Energy in discard)
-fn can_play_volkner(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_volkner(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let player = state.current_player;
 
     let has_valid_target = state
@@ -822,7 +851,7 @@ fn can_play_volkner(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Sim
 }
 
 /// Check if Kiawe can be played (requires Alolan Marowak or Turtonator in play)
-fn can_play_kiawe(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_kiawe(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let has_valid_target = state
         .enumerate_in_play_pokemon(state.current_player)
         .any(|(_, pokemon)| matches!(pokemon.get_name().as_str(), "Alolan Marowak" | "Turtonator"));
@@ -834,7 +863,7 @@ fn can_play_kiawe(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simpl
 }
 
 /// Check if Lyra can be played (requires active pokemon to have damage and at least 1 benched pokemon)
-fn can_play_lyra(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_lyra(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let player = state.current_player;
     let active_pokemon = state.maybe_get_active(player);
     let bench_count = state.enumerate_bench_pokemon(player).count();
@@ -848,7 +877,7 @@ fn can_play_lyra(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simple
 }
 
 /// Check if Skyla can be played (requires a Stage 1 Active Pokémon and at least 1 benched Pokémon)
-fn can_play_skyla(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_skyla(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let player = state.current_player;
     let active_is_stage_1 = state
         .maybe_get_active(player)
@@ -862,7 +891,7 @@ fn can_play_skyla(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simpl
 }
 
 /// Check if Wally can be played (requires at least 1 Stage 2 Pokémon in play)
-fn can_play_wally(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_wally(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let has_stage_2 = state
         .enumerate_in_play_pokemon(state.current_player)
         .any(|(_, pokemon)| get_stage(pokemon) == 2);
@@ -875,7 +904,7 @@ fn can_play_wally(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simpl
 
 /// Check if Psychic (Supporter) can be played (requires the Active Pokémon to have the Psychic
 /// attack, and an opponent's Benched Pokémon with Energy to move)
-fn can_play_psychic(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_psychic(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let player = state.current_player;
     let opponent = (player + 1) % 2;
     if active_has_psychic_attack(state, player)
@@ -888,7 +917,7 @@ fn can_play_psychic(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Sim
 }
 
 /// Check if Eevee Bag can be played (requires at least 1 Pokemon that evolved from Eevee in play)
-fn can_play_eevee_bag(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_eevee_bag(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let has_eevee_evolution = state
         .enumerate_in_play_pokemon(state.current_player)
         .any(|(_, pokemon)| pokemon.evolved_from("Eevee"));
@@ -900,7 +929,10 @@ fn can_play_eevee_bag(state: &State, trainer_card: &TrainerCard) -> Option<Vec<S
 }
 
 /// Check if Flame Patch can be played (requires active Fire pokemon and Fire energy in discard)
-fn can_play_flame_patch(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_flame_patch(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
     let player = state.current_player;
     let active_pokemon = state.maybe_get_active(player);
 
@@ -922,7 +954,7 @@ fn can_play_flame_patch(state: &State, trainer_card: &TrainerCard) -> Option<Vec
 /// Check if Electric Generator can be played (requires at least 1 Benched Lightning Pokemon)
 fn can_play_electric_generator(
     state: &State,
-    trainer_card: &TrainerCard,
+    trainer_card: &Arc<TrainerCard>,
 ) -> Option<Vec<SimpleAction>> {
     let has_lightning_bench_target = state
         .enumerate_bench_pokemon(state.current_player)
@@ -936,7 +968,7 @@ fn can_play_electric_generator(
 }
 
 /// Check if Piers can be played (requires Galarian Obstagoon in play)
-fn can_play_piers(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_piers(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let has_obstagoon = state
         .enumerate_in_play_pokemon(state.current_player)
         .any(|(_, pokemon)| pokemon.get_name() == "Galarian Obstagoon");
@@ -949,7 +981,7 @@ fn can_play_piers(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simpl
 
 /// Check if Diantha can be played (requires damaged Psychic Pokemon with >= 2 Psychic Energy)
 /// Check if Mallow can be played (requires a damaged Shiinotic or Tsareena in play)
-fn can_play_mallow(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_mallow(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     if mallow_targets(state, state.current_player).is_empty() {
         cannot_play_trainer()
     } else {
@@ -957,7 +989,7 @@ fn can_play_mallow(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simp
     }
 }
 
-fn can_play_diantha(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_diantha(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let has_target = !diantha_targets(state, state.current_player).is_empty();
     if has_target {
         can_play_trainer(state, trainer_card)
@@ -970,7 +1002,7 @@ fn can_play_diantha(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Sim
 /// itself, in the opponent's discard pile)
 fn can_play_team_rockets_thieving_machine(
     state: &State,
-    trainer_card: &TrainerCard,
+    trainer_card: &Arc<TrainerCard>,
 ) -> Option<Vec<SimpleAction>> {
     let opponent = (state.current_player + 1) % 2;
     let has_target = state.discard_piles[opponent]
@@ -990,7 +1022,7 @@ fn is_thieving_machine_eligible_item(card: &Card) -> bool {
 /// Check if Celestic Town Elder can be played (requires at least 1 Basic Pokemon in discard pile)
 fn can_play_celestic_town_elder(
     state: &State,
-    trainer_card: &TrainerCard,
+    trainer_card: &Arc<TrainerCard>,
 ) -> Option<Vec<SimpleAction>> {
     let player = state.current_player;
     let has_basic_pokemon_in_discard = state.discard_piles[player]
@@ -1004,7 +1036,7 @@ fn can_play_celestic_town_elder(
 }
 
 /// Check if Team can be played (requires opponent to have any Ability Pokemon with attached Energy)
-fn can_play_team(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_team(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let opponent = (state.current_player + 1) % 2;
     let has_target = state
         .enumerate_in_play_pokemon(opponent)
@@ -1018,7 +1050,7 @@ fn can_play_team(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simple
 }
 
 /// Fossil cards can be placed in empty Active or Bench slots, like Basic Pokemon
-fn can_place_fossil(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_place_fossil(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let current_player = state.current_player;
     let mut actions = Vec::new();
 
@@ -1036,7 +1068,10 @@ fn can_place_fossil(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Sim
 }
 
 /// Check if Big Malasada can be played (requires active pokemon to be damaged or have a special condition)
-fn can_play_big_malasada(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_big_malasada(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
     if let Some(active) = state.maybe_get_active(state.current_player) {
         if active.is_damaged() || active.has_status_condition() {
             return can_play_trainer(state, trainer_card);
@@ -1050,7 +1085,7 @@ fn can_play_big_malasada(state: &State, trainer_card: &TrainerCard) -> Option<Ve
 /// with a valid Grass evolution available in deck
 fn can_play_quick_grow_extract(
     state: &State,
-    trainer_card: &TrainerCard,
+    trainer_card: &Arc<TrainerCard>,
 ) -> Option<Vec<SimpleAction>> {
     // Can't use during first turn
     if state.is_users_first_turn() {
@@ -1068,7 +1103,7 @@ fn can_play_quick_grow_extract(
 /// Check if Wallace can be played
 /// Requires at least 1 Water pokemon with 50 HP or less, that wasn't played this turn,
 /// with a valid Water evolution available in deck
-fn can_play_wallace(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_wallace(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     if wallace_candidates(state, state.current_player).is_empty() {
         cannot_play_trainer()
     } else {
@@ -1079,7 +1114,7 @@ fn can_play_wallace(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Sim
 /// Check if Team Rocket Grunt can be played (requires opponent's Active Pokémon to have energy)
 fn can_play_team_rocket_grunt(
     state: &State,
-    trainer_card: &TrainerCard,
+    trainer_card: &Arc<TrainerCard>,
 ) -> Option<Vec<SimpleAction>> {
     let opponent = (state.current_player + 1) % 2;
     let has_energy = state
@@ -1094,7 +1129,10 @@ fn can_play_team_rocket_grunt(
 }
 
 /// Check if Maintenance can be played (requires 2 other cards in hand after playing it)
-fn can_play_maintenance(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_maintenance(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
     if state.hands[state.current_player].len() >= 3 {
         can_play_trainer(state, trainer_card)
     } else {
@@ -1103,7 +1141,10 @@ fn can_play_maintenance(state: &State, trainer_card: &TrainerCard) -> Option<Vec
 }
 
 /// Check if Field Blower can be played (requires any Pokémon with a tool attached, or an active stadium)
-fn can_play_field_blower(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_field_blower(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
     let any_tool = (0..2)
         .flat_map(|player| state.enumerate_in_play_pokemon(player))
         .any(|(_, pokemon)| pokemon.has_tool_attached());
@@ -1116,7 +1157,7 @@ fn can_play_field_blower(state: &State, trainer_card: &TrainerCard) -> Option<Ve
 }
 
 /// Check if Cabbie can be played (requires at least one Stadium card in the deck)
-fn can_play_cabbie(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_cabbie(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     let has_stadium = state.decks[state.current_player].cards.iter().any(
         |card| matches!(card, Card::Trainer(tc) if tc.trainer_card_type == TrainerType::Stadium),
     );
@@ -1128,7 +1169,10 @@ fn can_play_cabbie(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simp
 }
 
 /// Check if Parasol Lady can be played (requires at least one [W] non-ex Pokémon in play)
-fn can_play_parasol_lady(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_parasol_lady(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
     let has_target = state
         .enumerate_in_play_pokemon(state.current_player)
         .any(|(_, pokemon)| pokemon.is_type(EnergyType::Water) && !pokemon.card.is_ex());
@@ -1140,7 +1184,10 @@ fn can_play_parasol_lady(state: &State, trainer_card: &TrainerCard) -> Option<Ve
 }
 
 /// Check if Professor Turo can be played (requires at least one Future Pokémon in play)
-fn can_play_professor_turo(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_professor_turo(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
     let has_future = state
         .enumerate_in_play_pokemon(state.current_player)
         .any(|(_, pokemon)| is_future_pokemon(&pokemon.get_name()));
@@ -1152,7 +1199,7 @@ fn can_play_professor_turo(state: &State, trainer_card: &TrainerCard) -> Option<
 }
 fn can_play_blues_provocation(
     state: &State,
-    trainer_card: &TrainerCard,
+    trainer_card: &Arc<TrainerCard>,
 ) -> Option<Vec<SimpleAction>> {
     let eligible = state
         .enumerate_in_play_pokemon(state.current_player)
@@ -1165,7 +1212,7 @@ fn can_play_blues_provocation(
         cannot_play_trainer()
     }
 }
-fn can_play_rika(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_rika(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
     if state
         .enumerate_in_play_pokemon(state.current_player)
         .any(|(_, p)| ["Whiscash", "Paldean Clodsire"].contains(&p.get_name().as_str()))
@@ -1175,7 +1222,10 @@ fn can_play_rika(state: &State, trainer_card: &TrainerCard) -> Option<Vec<Simple
         cannot_play_trainer()
     }
 }
-fn can_play_rising_star(state: &State, trainer_card: &TrainerCard) -> Option<Vec<SimpleAction>> {
+fn can_play_rising_star(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
     let types: std::collections::BTreeSet<_> = state
         .enumerate_in_play_pokemon(state.current_player)
         .flat_map(|(_, p)| p.get_energy_types())

@@ -1,4 +1,5 @@
 use std::cmp::min;
+use std::sync::Arc;
 
 use log::debug;
 use rand::distributions::WeightedIndex;
@@ -225,7 +226,7 @@ pub fn forecast_trainer_action(
 /// unbounded recursion.
 fn penny_effect(rng: &mut StdRng, state: &mut State, action: &Action) {
     let opponent = (action.actor + 1) % 2;
-    let candidates: Vec<TrainerCard> = state.decks[opponent]
+    let candidates: Vec<Arc<TrainerCard>> = state.decks[opponent]
         .cards
         .iter()
         .filter_map(|card| match card {
