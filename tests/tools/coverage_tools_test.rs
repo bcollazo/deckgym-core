@@ -3,7 +3,9 @@ use deckgym::{
     card_ids::CardId,
     database::get_card_by_enum,
     models::{Card, EnergyType, PlayedCard},
-    test_support::{attack_action, get_initialized_game_with_board, get_test_game_with_board},
+    test_support::{
+        attack_action, get_initialized_game_with_board, get_test_game_with_board, play_trainer,
+    },
     Game,
 };
 
@@ -546,7 +548,7 @@ fn test_clear_veil_is_an_attachable_tool() {
     state.hands[0] = vec![Card::Trainer(clear_veil.clone())];
     game.set_state(state);
 
-    deckgym::test_support::play_trainer(&mut game, 0, clear_veil);
+    play_trainer(&mut game, 0, clear_veil);
 
     let (_actor, actions) = game.get_state_clone().generate_possible_actions();
     let attach = actions

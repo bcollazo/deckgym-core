@@ -12,3 +12,4 @@ refer to them by their short name: `Arc::new(TrainerCard { .. })`, not
 tests too. If only a nested `mod tests` needs a name, put the `use` inside
 that module. Write a qualified path only to resolve a real name clash, and
 then keep it as short as possible (`fmt::Result` after `use std::fmt;`).
+Clippy's `absolute_paths` lint enforces this in CI.

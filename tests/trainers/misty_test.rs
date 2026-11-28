@@ -5,6 +5,7 @@ use deckgym::{
     test_support::{get_initialized_game_with_board, play_trainer, trainer_from_id},
     Game,
 };
+use std::collections::BTreeSet;
 
 /// Player 0: Squirtle Active, Bulbasaur and Staryu on the Bench, Misty in hand.
 fn misty_game(seed: u64, misty: CardId) -> Game<'static> {
@@ -77,7 +78,7 @@ fn test_misty_chooses_a_water_pokemon_before_flipping() {
 /// After the choice, 0, 1, 2, ... [W] Energy (at most 5) go to the chosen Pokémon only.
 #[test]
 fn test_misty_attaches_water_to_the_chosen_pokemon_per_heads() {
-    let mut counts = std::collections::BTreeSet::new();
+    let mut counts = BTreeSet::new();
     for seed in 0..80u64 {
         let mut game = misty_game(seed, CardId::A1220Misty);
         let choices = play_misty(&mut game, CardId::A1220Misty);

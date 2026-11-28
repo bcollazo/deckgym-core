@@ -1,13 +1,13 @@
 use clap::{ArgAction, Parser};
 use colored::Colorize;
-use deckgym::database::get_card_by_enum;
 use deckgym::simulate::initialize_logger;
 use deckgym::temp_deck::{find_card_id, generate_temp_deck};
+use deckgym::{database::get_card_by_enum, simulate::DEFAULT_BOT_TIMEOUT_MS};
 use deckgym::{simulate, Deck, ParallelConfig, SimulationConfig};
 use log::warn;
 use num_format::{Locale, ToFormattedString};
-use std::fs;
 use std::path::Path;
+use std::{env, fs, process};
 
 #[derive(Parser, Debug)]
 #[command(name = "card_test")]
@@ -40,7 +40,7 @@ fn main() {
         None => {
             eprintln!("Error: Card ID '{}' not found", args.card_id);
             eprintln!("Please provide a valid card ID (e.g., 'A1 003')");
-            std::process::exit(1);
+            process::exit(1);
         }
     };
 
@@ -56,23 +56,23 @@ fn main() {
                 eprintln!("and no card name can appear more than twice.");
                 eprintln!("\nGenerated deck:");
                 eprintln!("{deck_string}");
-                std::process::exit(1);
+                process::exit(1);
             }
         }
         Err(e) => {
             eprintln!("Error: Failed to parse generated deck: {e}");
             eprintln!("\nGenerated deck:");
             eprintln!("{deck_string}");
-            std::process::exit(1);
+            process::exit(1);
         }
     }
 
-    let mut deck_path = std::env::temp_dir();
+    let mut deck_path = env::temp_dir();
     let sanitized_id = args.card_id.replace(' ', "_");
     deck_path.push(format!("deckgym_card_test_{sanitized_id}.txt"));
     if let Err(e) = fs::write(&deck_path, deck_string) {
         eprintln!("Error: Failed to write temp deck file: {e}");
-        std::process::exit(1);
+        process::exit(1);
     }
 
     initialize_logger(args.verbose);
@@ -85,7 +85,7 @@ fn main() {
             "Error: example_decks folder not found at {}",
             example_decks.display()
         );
-        std::process::exit(1);
+        process::exit(1);
     }
 
     simulate_against_folder(
@@ -196,7 +196,7 @@ fn simulate_against_folder(
                 replay_sample: None,
                 bot_a: None,
                 bot_b: None,
-                bot_timeout_ms: deckgym::simulate::DEFAULT_BOT_TIMEOUT_MS,
+                bot_timeout_ms: DEFAULT_BOT_TIMEOUT_MS,
             },
             ParallelConfig {
                 enabled: false,

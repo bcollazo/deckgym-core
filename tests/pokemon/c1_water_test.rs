@@ -2,7 +2,7 @@ use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
     database::get_card_by_enum,
-    models::{EnergyType, PlayedCard},
+    models::{Card, EnergyType, PlayedCard},
     test_support::{attack_action, get_test_game_with_board, trainer_from_id},
 };
 
@@ -155,7 +155,7 @@ fn test_palkia_spacial_rend_without_stadium_just_damages() {
     );
 }
 
-fn evolve_froakie_into_frogadier(deck_extra: Vec<deckgym::models::Card>) -> deckgym::Game<'static> {
+fn evolve_froakie_into_frogadier(deck_extra: Vec<Card>) -> deckgym::Game<'static> {
     let mut game = get_test_game_with_board(
         vec![PlayedCard::from_id(CardId::C1040Froakie)],
         vec![PlayedCard::from_id(CardId::A1001Bulbasaur)],

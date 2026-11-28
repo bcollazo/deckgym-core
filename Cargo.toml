@@ -35,6 +35,10 @@ python = ["pyo3"]
 tui = ["ratatui", "crossterm"]
 csv-export = ["csv"]
 
+[lints.clippy]
+# Import names with `use` instead of spelling out paths inline (see CLAUDE.md).
+absolute_paths = "warn"
+
 [lib]
 name = "deckgym"
 crate-type = ["cdylib", "rlib"]

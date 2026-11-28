@@ -1,4 +1,6 @@
 use super::*;
+use deckgym::test_support::get_initialized_game_with_board;
+use std::collections::HashSet;
 
 #[test]
 fn poke_mart_guy_draws_two_random_eligible_copies_without_replacement() {
@@ -7,9 +9,9 @@ fn poke_mart_guy_draws_two_random_eligible_copies_without_replacement() {
         CardId::C1121MaxRepel,
         CardId::C1122FullHeal,
     ];
-    let mut seen = std::collections::HashSet::new();
+    let mut seen = HashSet::new();
     for seed in 0..40 {
-        let mut g = deckgym::test_support::get_initialized_game_with_board(
+        let mut g = get_initialized_game_with_board(
             seed,
             0,
             3,

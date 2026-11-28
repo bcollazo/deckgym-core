@@ -2,7 +2,7 @@ use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
     models::{EnergyType, PlayedCard},
-    test_support::{attack_action, get_test_game_with_board},
+    test_support::{attack_action, get_initialized_game_with_board, get_test_game_with_board},
 };
 
 /// Forretress - Enormous Explosion: 100 to the Defending Pokémon, 100 to itself, and 50 to every
@@ -181,7 +181,7 @@ fn test_uxie_mind_boost_only_offers_mesprit_or_azelf() {
 #[test]
 fn test_sableye_jeweled_gift_attaches_one_random_energy_to_a_benched_pokemon() {
     for seed in 0..10 {
-        let mut game = deckgym::test_support::get_initialized_game_with_board(
+        let mut game = get_initialized_game_with_board(
             seed,
             0,
             3,

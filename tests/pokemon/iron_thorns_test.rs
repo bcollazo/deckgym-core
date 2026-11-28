@@ -1,12 +1,13 @@
 use deckgym::{
     actions::Action,
     card_ids::CardId,
+    database::get_card_by_enum,
     models::{EnergyType, PlayedCard},
     test_support::{attack_action, get_initialized_game},
 };
 
 fn played_with_hp(card_id: CardId, hp: u32) -> PlayedCard {
-    let card = deckgym::database::get_card_by_enum(card_id);
+    let card = get_card_by_enum(card_id);
     PlayedCard::new(card, 0, hp, vec![], false, vec![])
 }
 

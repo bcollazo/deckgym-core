@@ -5,6 +5,7 @@ use ratatui::{
     widgets::{Block, BorderType, Borders, Paragraph},
     Frame,
 };
+use std::cmp;
 
 use super::app::{App, AppMode};
 use super::render::{render_discarded_energy_line, render_hand_card, render_pokemon_card};
@@ -63,7 +64,7 @@ pub fn ui(f: &mut Frame, app: &App) {
 
     // Render up to 5 cards from opponent's hand (as hidden cards) with scroll offset
     let opponent_start = app.opponent_hand_scroll;
-    let opponent_end = std::cmp::min(opponent_start + 5, opponent_hand_total);
+    let opponent_end = cmp::min(opponent_start + 5, opponent_hand_total);
     let opponent_cards_to_show = opponent_end - opponent_start;
 
     for i in 0..opponent_cards_to_show {
@@ -272,7 +273,7 @@ pub fn ui(f: &mut Frame, app: &App) {
 
     // Render up to 5 cards from player's hand with scroll offset
     let player_start = app.player_hand_scroll;
-    let player_end = std::cmp::min(player_start + 5, player_hand_total);
+    let player_end = cmp::min(player_start + 5, player_hand_total);
     let cards_to_show = player_end - player_start;
 
     for i in 0..cards_to_show {
@@ -650,7 +651,7 @@ pub fn ui(f: &mut Frame, app: &App) {
             // Desired top line so marker is centered
             let desired_top = marker_idx.saturating_sub(visible / 2);
             let max_top = total_lines.saturating_sub(visible);
-            let top = std::cmp::min(desired_top, max_top);
+            let top = cmp::min(desired_top, max_top);
             battle_log_scroll = top as u16;
         }
     }

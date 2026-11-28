@@ -28,7 +28,7 @@ jobs:
         run: cargo fmt -- --check
 
       - name: Run clippy
-        run: cargo clippy --features "tui test-utils" -- -D warnings
+        run: cargo clippy --features "tui test-utils" --all-targets -- -D warnings
 
       - name: Run tests
         run: cargo test --features "tui test-utils" --all-targets

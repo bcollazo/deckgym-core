@@ -1,6 +1,6 @@
 use rand::distributions::{Distribution, WeightedIndex};
 use rand::rngs::StdRng;
-use std::fmt::Debug;
+use std::{fmt, fmt::Debug};
 
 use crate::actions::{Action, SimpleAction};
 use crate::{Deck, State};
@@ -32,7 +32,7 @@ impl Player for WeightedRandomPlayer {
 }
 
 impl Debug for WeightedRandomPlayer {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "WeightedRandomPlayer")
     }
 }

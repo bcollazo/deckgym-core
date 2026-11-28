@@ -1,8 +1,9 @@
 use deckgym::{
+    actions::Action,
     card_ids::CardId,
     database::get_card_by_enum,
     models::{Card, EnergyType, PlayedCard},
-    test_support::{get_initialized_game_with_board, play_trainer, trainer_from_id},
+    test_support::{attack_action, get_initialized_game_with_board, play_trainer, trainer_from_id},
 };
 
 /// Penny: "Look at a random Supporter card that's not Penny from your opponent's deck and shuffle
@@ -39,9 +40,9 @@ fn test_penny_copies_the_only_supporter_in_the_opponents_deck() {
             play_trainer(&mut game, 0, penny);
         }
 
-        game.apply_action(&deckgym::actions::Action {
+        game.apply_action(&Action {
             actor: 0,
-            action: deckgym::test_support::attack_action(CardId::A1001Bulbasaur, 0),
+            action: attack_action(CardId::A1001Bulbasaur, 0),
             is_stack: false,
         });
         120 - game.get_state_clone().get_remaining_hp(1, 0)

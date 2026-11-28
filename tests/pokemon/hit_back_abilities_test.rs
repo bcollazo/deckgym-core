@@ -8,6 +8,7 @@ use deckgym::{
     test_support::{attack_action, get_test_game_with_board},
     Game,
 };
+use std::iter;
 
 /// Player 0's Active Pokémon deals 10 damage to player 1's Active Pokémon.
 fn active_hits_active(game: &mut Game<'static>) {
@@ -29,7 +30,7 @@ fn snorlax_with_energy() -> PlayedCard {
 fn attacker_hp_after_being_hit_by_snorlax(defender: CardId, extra: Vec<PlayedCard>) -> u32 {
     let mut game = get_test_game_with_board(
         vec![snorlax_with_energy()],
-        std::iter::once(PlayedCard::from_id(defender))
+        iter::once(PlayedCard::from_id(defender))
             .chain(extra)
             .collect(),
     );

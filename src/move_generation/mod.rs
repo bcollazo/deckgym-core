@@ -2,7 +2,6 @@ mod attacks;
 mod move_generation_abilities;
 mod move_generation_trainer;
 
-use crate::actions::{abilities::AbilityMechanic, Action, SimpleAction};
 use crate::effects::TurnEffect;
 use crate::hooks::{can_evolve_into, can_retreat, contains_energy, get_retreat_cost};
 use crate::models::Card;
@@ -11,6 +10,10 @@ use crate::stadiums::{
     can_use_kids_room, can_use_mesagoza, can_use_rainbow_cave,
 };
 use crate::state::State;
+use crate::{
+    actions::{abilities::AbilityMechanic, Action, SimpleAction},
+    perf_watch,
+};
 
 use attacks::generate_attack_actions;
 use move_generation_abilities::generate_ability_actions;
@@ -26,7 +29,7 @@ pub use move_generation_trainer::{
 /// # Returns
 /// * A tuple containing the current player and a list of possible actions
 pub fn generate_possible_actions(state: &State) -> (usize, Vec<Action>) {
-    let mut watch = crate::perf_watch::watch("generate_possible_actions", state, None);
+    let mut watch = perf_watch::watch("generate_possible_actions", state, None);
     let generated = generate_possible_actions_unwatched(state);
     watch.branches(generated.1.len());
     generated

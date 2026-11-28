@@ -1,11 +1,12 @@
 use super::*;
 use deckgym::actions::SimpleAction;
 use deckgym::models::EnergyType as E;
+use std::collections::BTreeSet;
 
 #[test]
 fn secret_guidance_offers_every_distribution_only_to_psychic_bench_including_dual_types() {
     let id = CardId::C1057MewEx;
-    let mut totals = std::collections::BTreeSet::new();
+    let mut totals = BTreeSet::new();
     for seed in 0..80 {
         let mut game = board(
             seed,
@@ -68,7 +69,7 @@ fn secret_guidance_offers_every_distribution_only_to_psychic_bench_including_dua
         );
         totals.insert(heads);
     }
-    assert_eq!(totals, std::collections::BTreeSet::from([0, 1, 2, 3]));
+    assert_eq!(totals, BTreeSet::from([0, 1, 2, 3]));
 }
 #[test]
 fn secret_guidance_with_no_eligible_bench_finishes_without_attaching_to_mew() {

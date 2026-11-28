@@ -1,4 +1,6 @@
 use super::*;
+use deckgym::test_support::get_initialized_game_with_board;
+use std::collections::HashSet;
 
 #[test]
 fn serenas_choice_offers_each_distinct_top_three_card_and_preserves_the_others() {
@@ -56,9 +58,9 @@ fn serenas_choice_handles_short_decks_and_duplicate_cards() {
 
 #[test]
 fn serenas_choice_shuffles_the_remaining_deck_after_the_player_picks() {
-    let mut orders = std::collections::HashSet::new();
+    let mut orders = HashSet::new();
     for seed in 0..30 {
-        let mut g = deckgym::test_support::get_initialized_game_with_board(
+        let mut g = get_initialized_game_with_board(
             seed,
             0,
             3,

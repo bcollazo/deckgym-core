@@ -1,4 +1,4 @@
-use std::rc::Rc;
+use std::{cell::RefCell, rc::Rc};
 
 use rand::rngs::StdRng;
 
@@ -310,7 +310,7 @@ impl AttackOutcomes {
                 // Wrap the FnOnce mutation in an Rc<RefCell<Option<..>>> so it can be stored
                 // as a (nominally reusable) SharedEffect. Effect-only outcomes are never
                 // duplicated by the prevention transform, so it is only ever invoked once.
-                let cell = std::cell::RefCell::new(Some(mutation));
+                let cell = RefCell::new(Some(mutation));
                 let effect: SharedEffect = Rc::new(move |rng, state, action| {
                     if let Some(m) = cell.borrow_mut().take() {
                         m(rng, state, action);

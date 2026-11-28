@@ -1,8 +1,12 @@
 use std::{
+    array,
     collections::BTreeMap,
     fs,
     path::PathBuf,
-    sync::{atomic::AtomicUsize, atomic::Ordering, Arc},
+    sync::{
+        atomic::{AtomicUsize, Ordering},
+        Arc,
+    },
 };
 
 use log::warn;
@@ -74,7 +78,7 @@ impl SimulationEventHandler for ReplayRecorder {
             }
         }
 
-        let players = std::array::from_fn(|i| ReplayPlayerInfo {
+        let players = array::from_fn(|i| ReplayPlayerInfo {
             name: metadata.player_names[i].clone(),
             deck: metadata.decks[i].cards.iter().map(Card::get_id).collect(),
         });
@@ -179,15 +183,18 @@ impl SimulationEventHandler for ReplayRecorder {
 
 #[cfg(test)]
 mod tests {
+    use rand::rngs::StdRng;
+
     use super::*;
     use crate::{
+        actions::Action,
         players::{EndTurnPlayer, Player},
         simulation_event_handler::CompositeSimulationEventHandler,
         state::GameOutcome,
         test_support::load_test_decks,
         Deck, Game,
     };
-    use std::sync::atomic::AtomicUsize;
+    use std::{env, fmt, sync::atomic::AtomicUsize};
 
     fn record_one_game(
         seed: u64,
@@ -224,7 +231,7 @@ mod tests {
 
     #[test]
     fn records_a_full_game_that_round_trips() {
-        let dir = std::env::temp_dir().join(format!("deckgym-replay-test-{}", Uuid::new_v4()));
+        let dir = env::temp_dir().join(format!("deckgym-replay-test-{}", Uuid::new_v4()));
         let counter = Arc::new(AtomicUsize::new(0));
         let (game_id, outcome) = record_one_game(1, dir.clone(), counter, None);
 
@@ -251,8 +258,8 @@ mod tests {
         scores: Option<Vec<f64>>,
     }
 
-    impl std::fmt::Debug for ScoredEndTurnPlayer {
-        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    impl fmt::Debug for ScoredEndTurnPlayer {
+        fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
             write!(f, "ScoredEndTurnPlayer")
         }
     }
@@ -264,10 +271,10 @@ mod tests {
 
         fn decision_fn(
             &mut self,
-            rng: &mut rand::rngs::StdRng,
+            rng: &mut StdRng,
             state: &crate::State,
-            possible_actions: &[crate::actions::Action],
-        ) -> crate::actions::Action {
+            possible_actions: &[Action],
+        ) -> Action {
             let action = self.inner.decision_fn(rng, state, possible_actions);
             self.scores = Some(
                 possible_actions
@@ -285,7 +292,7 @@ mod tests {
 
     #[test]
     fn records_player_scores_alongside_options_and_omits_them_otherwise() {
-        let dir = std::env::temp_dir().join(format!("deckgym-replay-scores-{}", Uuid::new_v4()));
+        let dir = env::temp_dir().join(format!("deckgym-replay-scores-{}", Uuid::new_v4()));
         let (deck_a, deck_b): (Deck, Deck) = load_test_decks();
         let players: Vec<Box<dyn Player>> = vec![
             Box::new(ScoredEndTurnPlayer {
@@ -341,8 +348,7 @@ mod tests {
 
     #[test]
     fn replay_sample_limits_how_many_games_are_recorded() {
-        let dir =
-            std::env::temp_dir().join(format!("deckgym-replay-sample-test-{}", Uuid::new_v4()));
+        let dir = env::temp_dir().join(format!("deckgym-replay-sample-test-{}", Uuid::new_v4()));
         let counter = Arc::new(AtomicUsize::new(0));
 
         let (game_id_1, _) = record_one_game(1, dir.clone(), counter.clone(), Some(1));

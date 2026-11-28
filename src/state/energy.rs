@@ -1,4 +1,5 @@
 use log::debug;
+use std::iter;
 
 use crate::{
     actions::{
@@ -97,7 +98,7 @@ impl State {
             .expect("Pokemon should be there if attaching energy to it");
         pokemon
             .attached_energy
-            .extend(std::iter::repeat_n(energy, amount as usize));
+            .extend(iter::repeat_n(energy, amount as usize));
         for _ in 0..amount {
             self.on_attach_energy(actor, in_play_idx, energy, from_zone, is_turn_energy);
         }

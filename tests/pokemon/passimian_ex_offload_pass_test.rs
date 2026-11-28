@@ -2,7 +2,7 @@ use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
     models::{EnergyType, PlayedCard},
-    test_support::get_initialized_game_with_board,
+    test_support::{get_initialized_game_with_board, nth_attack},
 };
 
 /// Passimian ex's Offload Pass: when it is Knocked Out in the Active Spot by an opponent's attack,
@@ -32,7 +32,7 @@ fn test_passimian_ex_offload_pass_moves_fighting_energy_to_chosen_bench_on_ko() 
 
     game.apply_action(&Action {
         actor: 1,
-        action: SimpleAction::Attack(deckgym::test_support::nth_attack(CardId::A1001Bulbasaur, 0)),
+        action: SimpleAction::Attack(nth_attack(CardId::A1001Bulbasaur, 0)),
         is_stack: false,
     });
 

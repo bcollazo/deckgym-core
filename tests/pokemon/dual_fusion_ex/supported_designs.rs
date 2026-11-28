@@ -5,6 +5,7 @@ use deckgym::{
     models::{Card, EnergyType as E},
     test_support::{play_trainer, trainer_from_id},
 };
+use std::collections::BTreeSet;
 use strum::IntoEnumIterator;
 
 #[test]
@@ -38,13 +39,13 @@ fn play(game: &mut Game<'static>, id: CardId) {
 #[test]
 fn bewear_hyper_lariat_has_only_the_single_and_double_head_totals() {
     let id = id("C1 118");
-    let mut seen = std::collections::BTreeSet::new();
+    let mut seen = BTreeSet::new();
     for seed in 0..40 {
         let mut g = board(seed, vec![ready(id, 0)], vec![durable()]);
         attack(&mut g, id, 0);
         seen.insert(g.get_state_clone().get_active(1).public_details().damage);
     }
-    assert_eq!(seen, std::collections::BTreeSet::from([100, 200]));
+    assert_eq!(seen, BTreeSet::from([100, 200]));
 }
 #[test]
 fn giratina_dragon_impact_discards_two_energy_after_damage() {
@@ -186,7 +187,7 @@ fn pikachu_thundertail_discards_only_two_lightning_energy() {
 #[test]
 fn typhlosion_inferno_discards_per_heads_and_handles_empty_energy() {
     let id = id("C1 208");
-    let mut seen = std::collections::BTreeSet::new();
+    let mut seen = BTreeSet::new();
     for seed in 0..40 {
         for energy in [vec![], vec![E::Water, E::Fire]] {
             let initial = energy.len();
@@ -204,7 +205,7 @@ fn typhlosion_inferno_discards_per_heads_and_handles_empty_energy() {
             }
         }
     }
-    assert_eq!(seen, std::collections::BTreeSet::from([0, 1, 2]));
+    assert_eq!(seen, BTreeSet::from([0, 1, 2]));
 }
 #[test]
 fn generalized_inferno_dance_still_attaches_fire_only_to_fire_bench_and_honors_will() {

@@ -1,25 +1,31 @@
 //! perf_watch is process-wide configuration, so this runs in its own test binary: other
 //! engine tests would add incidents while watching is enabled.
-use std::time::{Duration, Instant};
 
-use deckgym::perf_watch::{disable, enable, watch, WatchConfig};
+use std::{
+    env, fs,
+    path::Path,
+    process, thread,
+    time::{Duration, Instant},
+};
+
+use deckgym::perf_watch::{cause_summary, disable, enable, watch, WatchConfig};
 use deckgym::State;
 
-fn incidents(dir: &std::path::Path) -> Vec<serde_json::Value> {
-    let mut files: Vec<_> = std::fs::read_dir(dir)
+fn incidents(dir: &Path) -> Vec<serde_json::Value> {
+    let mut files: Vec<_> = fs::read_dir(dir)
         .map(|entries| entries.flatten().map(|e| e.path()).collect())
         .unwrap_or_default();
     files.sort();
     files
         .iter()
-        .map(|path| serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap())
+        .map(|path| serde_json::from_slice(&fs::read(path).unwrap()).unwrap())
         .collect()
 }
 
 #[test]
 fn reports_slow_wide_and_still_running_operations_only_when_enabled() {
-    let dir = std::env::temp_dir().join(format!("deckgym-perf-watch-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
+    let dir = env::temp_dir().join(format!("deckgym-perf-watch-{}", process::id()));
+    let _ = fs::remove_dir_all(&dir);
     let state = State::default();
 
     // Disabled (no environment variable in tests): nothing is recorded.
@@ -45,7 +51,7 @@ fn reports_slow_wide_and_still_running_operations_only_when_enabled() {
     // Slow.
     {
         let _w = watch("apply_action", &state, None);
-        std::thread::sleep(Duration::from_millis(40));
+        thread::sleep(Duration::from_millis(40));
     }
     let found = incidents(&dir);
     assert_eq!(found.len(), 2);
@@ -65,7 +71,7 @@ fn reports_slow_wide_and_still_running_operations_only_when_enabled() {
         let _w = watch("apply_action", &state, None);
         let deadline = Instant::now() + Duration::from_secs(5);
         while Instant::now() < deadline && !incidents(&dir).iter().any(|i| i["kind"] == "running") {
-            std::thread::sleep(Duration::from_millis(50));
+            thread::sleep(Duration::from_millis(50));
         }
     }
     let found = incidents(&dir);
@@ -82,7 +88,7 @@ fn reports_slow_wide_and_still_running_operations_only_when_enabled() {
     assert_eq!(found[3]["op"].as_str(), Some("forecast_action"));
 
     // Causes: every incident is counted, files are capped per cause.
-    let summary = deckgym::perf_watch::cause_summary();
+    let summary = cause_summary();
     let wide = &summary["forecast_action | branches | turn actions"];
     assert_eq!(
         (wide.count, wide.files_written, wide.max_branches),
@@ -95,7 +101,7 @@ fn reports_slow_wide_and_still_running_operations_only_when_enabled() {
     for _ in 0..5 {
         watch("forecast_action", &state, None).branches(99);
     }
-    let summary = deckgym::perf_watch::cause_summary();
+    let summary = cause_summary();
     let wide = &summary["forecast_action | branches | turn actions"];
     assert_eq!(
         (wide.count, wide.files_written, wide.max_branches),
@@ -105,5 +111,5 @@ fn reports_slow_wide_and_still_running_operations_only_when_enabled() {
     assert!(incidents(&dir).iter().all(|i| i["cause"].is_string()));
 
     disable();
-    let _ = std::fs::remove_dir_all(&dir);
+    let _ = fs::remove_dir_all(&dir);
 }

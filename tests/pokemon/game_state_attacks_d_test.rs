@@ -1,7 +1,7 @@
 use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
-    models::{EnergyType, PlayedCard},
+    models::{EnergyType, PlayedCard, StatusCondition},
     test_support::{attack_action, get_test_game_with_board},
 };
 
@@ -196,7 +196,7 @@ fn test_ordinary_poison_after_severe_poison_is_back_to_ten() {
 
     // Re-apply Poison the ordinary way before Checkup runs.
     let mut state = game.get_state_clone();
-    state.apply_status_condition(1, 0, deckgym::models::StatusCondition::Poisoned);
+    state.apply_status_condition(1, 0, StatusCondition::Poisoned);
     game.set_state(state);
 
     game.apply_action(&Action {

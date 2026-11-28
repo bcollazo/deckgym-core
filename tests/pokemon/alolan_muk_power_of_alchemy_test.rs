@@ -8,7 +8,8 @@
 use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
-    models::{EnergyType, PlayedCard},
+    database::get_card_by_enum,
+    models::{EnergyType, PlayedCard, StatusCondition},
     test_support::{attack_action, get_test_game_with_board},
     Game,
 };
@@ -205,9 +206,7 @@ fn test_power_of_alchemy_removes_a_basic_on_bench_from_hand_ability() {
         );
         let mut state = game.get_state_clone();
         state.hands[0].clear();
-        state.hands[0].push(deckgym::database::get_card_by_enum(
-            CardId::B3a047RoaringMoon,
-        ));
+        state.hands[0].push(get_card_by_enum(CardId::B3a047RoaringMoon));
         game.set_state(state);
 
         let (_, actions) = game.get_state_clone().generate_possible_actions();
@@ -243,10 +242,10 @@ fn test_power_of_alchemy_removes_the_on_entry_cure_of_a_basic_ability() {
             vec![PlayedCard::from_id(opponent_active)],
         );
         let mut state = game.get_state_clone();
-        state.apply_status_condition(0, 0, deckgym::models::StatusCondition::Poisoned);
+        state.apply_status_condition(0, 0, StatusCondition::Poisoned);
         assert!(state.get_active(0).is_poisoned());
 
-        let ogerpon = deckgym::database::get_card_by_enum(CardId::B2017TealMaskOgerponEx);
+        let ogerpon = get_card_by_enum(CardId::B2017TealMaskOgerponEx);
         state.hands[0].clear();
         state.hands[0].push(ogerpon.clone());
         game.set_state(state);

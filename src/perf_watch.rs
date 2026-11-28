@@ -21,11 +21,11 @@
 //! written by a monitor thread so operations that never finish are captured too), the
 //! elapsed time, the branch count, and the action and state before the operation.
 
-use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, RwLock, Weak};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::{cell::Cell, collections::BTreeMap, env, fs, process, thread};
 
 use crate::actions::{Action, SimpleAction};
 use crate::State;
@@ -56,9 +56,9 @@ impl WatchConfig {
     }
 
     fn from_env() -> Option<Self> {
-        let dir = std::env::var_os("DECKGYM_WATCH_DIR")?;
+        let dir = env::var_os("DECKGYM_WATCH_DIR")?;
         let mut config = WatchConfig::new(dir);
-        let number = |name: &str| std::env::var(name).ok().and_then(|v| v.parse::<u64>().ok());
+        let number = |name: &str| env::var(name).ok().and_then(|v| v.parse::<u64>().ok());
         if let Some(ms) = number("DECKGYM_WATCH_SLOW_MS") {
             config.slow = Duration::from_millis(ms);
         }
@@ -136,7 +136,7 @@ fn describe_cause(state: &State, action: Option<&Action>) -> String {
 type Snapshot = Arc<(State, Option<Action>)>;
 
 thread_local! {
-    static DEPTH: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static DEPTH: Cell<usize> = const { Cell::new(0) };
     /// This thread's outermost running operation. Only the owning thread and the
     /// monitor lock it, so watching scales across threads.
     static SLOT: Arc<Mutex<Option<Running>>> = {
@@ -155,7 +155,7 @@ struct Running {
 
 /// Turn watching on (overrides the environment) and start the monitor thread.
 pub fn enable(config: WatchConfig) {
-    std::fs::create_dir_all(&config.dir).ok();
+    fs::create_dir_all(&config.dir).ok();
     *CONFIG.write().unwrap() = Some(Arc::new(config));
     ENV_CHECKED.store(true, Ordering::SeqCst);
     ENABLED.store(true, Ordering::SeqCst);
@@ -183,10 +183,10 @@ fn config() -> Option<Arc<WatchConfig>> {
 
 fn start_monitor() {
     MONITOR.get_or_init(|| {
-        std::thread::Builder::new()
+        thread::Builder::new()
             .name("deckgym-perf-watch".into())
             .spawn(|| loop {
-                std::thread::sleep(Duration::from_millis(250));
+                thread::sleep(Duration::from_millis(250));
                 if !ENABLED.load(Ordering::Relaxed) {
                     continue;
                 }
@@ -335,7 +335,7 @@ fn write_incident(
     let sequence = SEQUENCE.fetch_add(1, Ordering::Relaxed);
     let path = config.dir.join(format!(
         "{stamp}-{}-{sequence:08}-{op}-{kind}.json",
-        std::process::id()
+        process::id()
     ));
     let incident = serde_json::json!({
         "op": op,
@@ -348,6 +348,6 @@ fn write_incident(
         "state": state,
     });
     if let Ok(bytes) = serde_json::to_vec(&incident) {
-        let _ = std::fs::write(&path, bytes);
+        let _ = fs::write(&path, bytes);
     }
 }

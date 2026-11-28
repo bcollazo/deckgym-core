@@ -1,5 +1,5 @@
 use rand::rngs::StdRng;
-use std::fmt::Debug;
+use std::{fmt, fmt::Debug};
 
 use crate::{
     actions::{Action, SimpleAction},
@@ -41,7 +41,7 @@ impl Player for AttachAttackPlayer {
 }
 
 impl Debug for AttachAttackPlayer {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "AttachAttackPlayer")
     }
 }

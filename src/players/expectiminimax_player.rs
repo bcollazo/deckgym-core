@@ -1,8 +1,8 @@
 use log::{trace, LevelFilter};
 use rand::rngs::StdRng;
-use std::fmt::Debug;
 use std::fmt::Write;
 use std::vec;
+use std::{fmt, fmt::Debug, fs, io, path::Path};
 
 use crate::actions::{forecast_action, Action};
 use crate::{Deck, State};
@@ -82,7 +82,7 @@ impl Player for ExpectiMiniMaxPlayer {
         // Output Tree in Dot format for visualization if enabled
         if self.write_debug_trees {
             let folder = "expectiminimax_trees";
-            std::fs::create_dir_all(folder).unwrap();
+            fs::create_dir_all(folder).unwrap();
 
             // Find next available filename to avoid overwriting
             let mut counter = 0;
@@ -91,7 +91,7 @@ impl Player for ExpectiMiniMaxPlayer {
                     "{}/expectiminimax_tree_turn{}_p{}_{}.dot",
                     folder, state.turn_count, myself, counter
                 );
-                if !std::path::Path::new(&candidate).exists() {
+                if !Path::new(&candidate).exists() {
                     break candidate;
                 }
                 counter += 1;
@@ -213,18 +213,14 @@ fn expectiminimax(
 }
 
 impl Debug for ExpectiMiniMaxPlayer {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "ExpectiMiniMaxPlayer")
     }
 }
 
-fn save_tree_as_dot(
-    root: &DebugStateNode,
-    root_state: &State,
-    filename: String,
-) -> std::io::Result<()> {
+fn save_tree_as_dot(root: &DebugStateNode, root_state: &State, filename: String) -> io::Result<()> {
     let dot_representation = generate_dot(root, root_state);
-    std::fs::write(filename, dot_representation)
+    fs::write(filename, dot_representation)
 }
 
 fn generate_dot(root: &DebugStateNode, root_state: &State) -> String {

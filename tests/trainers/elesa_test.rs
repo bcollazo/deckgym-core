@@ -4,11 +4,11 @@ use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
     database::get_card_by_enum,
-    models::{Card, PlayedCard},
+    models::{Card, PlayedCard, TrainerCard, TrainerType},
     test_support::get_initialized_game,
 };
 
-fn make_trainer_card(card_id: CardId) -> Arc<deckgym::models::TrainerCard> {
+fn make_trainer_card(card_id: CardId) -> Arc<TrainerCard> {
     get_card_by_enum(card_id).as_trainer()
 }
 
@@ -225,7 +225,9 @@ fn test_elesa_no_tools_attached_does_nothing() {
     let state = game.get_state_clone();
     assert!(state.hands[0].is_empty(), "No tools should return to hand");
     assert!(
-        !state.hands[1].iter().any(|c| matches!(c, Card::Trainer(tc) if tc.trainer_card_type == deckgym::models::TrainerType::Tool)),
+        !state.hands[1]
+            .iter()
+            .any(|c| matches!(c, Card::Trainer(tc) if tc.trainer_card_type == TrainerType::Tool)),
         "No tools should return to hand"
     );
 }

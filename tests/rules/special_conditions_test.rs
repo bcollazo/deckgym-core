@@ -18,7 +18,7 @@ use deckgym::{
     card_ids::CardId,
     database::get_card_by_enum,
     models::{EnergyType, PlayedCard, StatusCondition},
-    test_support::{attack_action, get_test_game_with_board},
+    test_support::{attack_action, get_initialized_game_with_board, get_test_game_with_board},
     Game, State,
 };
 
@@ -279,7 +279,7 @@ fn test_confusion_tails_cancels_the_attack_without_self_damage_and_ends_the_turn
     let mut saw_tails = false;
     let mut saw_heads = false;
     for seed in 0..40u64 {
-        let mut game = deckgym::test_support::get_initialized_game_with_board(
+        let mut game = get_initialized_game_with_board(
             seed,
             0,
             3,

@@ -1,6 +1,7 @@
 use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
+    database::get_card_by_enum,
     models::{EnergyType, PlayedCard},
     test_support::{get_initialized_game_with_board, get_test_game_with_board},
 };
@@ -200,8 +201,8 @@ fn test_catching_tail_pulls_a_tool_from_the_deck() {
     );
     let mut state = game.get_state_clone();
     state.decks[0].cards = vec![
-        deckgym::database::get_card_by_enum(CardId::A2148RockyHelmet),
-        deckgym::database::get_card_by_enum(CardId::A1001Bulbasaur),
+        get_card_by_enum(CardId::A2148RockyHelmet),
+        get_card_by_enum(CardId::A1001Bulbasaur),
     ];
     game.set_state(state);
 
@@ -224,7 +225,7 @@ fn test_catching_tail_not_offered_without_a_tool_in_deck() {
         vec![PlayedCard::from_id(CardId::A1001Bulbasaur)],
     );
     let mut state = game.get_state_clone();
-    state.decks[0].cards = vec![deckgym::database::get_card_by_enum(CardId::A1001Bulbasaur)];
+    state.decks[0].cards = vec![get_card_by_enum(CardId::A1001Bulbasaur)];
     game.set_state(state);
     assert!(!offers_ability(&game, 0));
 }

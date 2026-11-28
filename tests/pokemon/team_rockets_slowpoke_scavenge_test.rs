@@ -2,11 +2,11 @@ use deckgym::{
     actions::Action,
     card_ids::CardId,
     database::get_card_by_enum,
-    models::{EnergyType, PlayedCard},
+    models::{Card, EnergyType, PlayedCard},
     test_support::{attack_action, get_test_game_with_board},
 };
 
-fn scavenge_game(discard: Vec<deckgym::models::Card>) -> deckgym::Game<'static> {
+fn scavenge_game(discard: Vec<Card>) -> deckgym::Game<'static> {
     let mut game = get_test_game_with_board(
         vec![PlayedCard::from_id(CardId::B4a025TeamRocketsSlowpoke)
             .with_energy(vec![EnergyType::Psychic])],

@@ -3,18 +3,19 @@ use indicatif::{ProgressBar, ProgressStyle};
 use log::warn;
 use num_format::{Locale, ToFormattedString};
 use rayon::prelude::*;
-use std::fs;
 use std::io::Write;
 use std::path::PathBuf;
+use std::{error::Error, fs};
 use uuid::Uuid;
 
 use crate::{
     data_exporter::DataExporter,
     optimize::{ParallelConfig, SimulationConfig},
-    players::{create_players_with_bots, fill_code_array, PlayerCode},
-    replay::ReplayRecorder,
+    players::{create_players_with_bots, fill_code_array, Player, PlayerCode},
+    replay::{Replay, ReplayRecorder},
     simulation_event_handler::{
-        CompositeSimulationEventHandler, GameStartMetadata, SimulationEventHandler, StatsCollector,
+        CompositeSimulationEventHandler, ComputedStats, GameStartMetadata, SimulationEventHandler,
+        StatsCollector,
     },
     state::GameOutcome,
     Deck, Game,
@@ -27,8 +28,7 @@ use std::time::Duration;
 pub const DEFAULT_BOT_TIMEOUT_MS: u64 = 10_000;
 
 /// Type alias for player factory function
-pub type PlayerFactory =
-    Box<dyn Fn(Deck, Deck) -> Vec<Box<dyn crate::players::Player>> + Send + Sync>;
+pub type PlayerFactory = Box<dyn Fn(Deck, Deck) -> Vec<Box<dyn Player>> + Send + Sync>;
 
 /// Callbacks for simulation progress tracking
 pub struct SimulationCallbacks<F>
@@ -93,7 +93,7 @@ impl Simulation {
         seed: Option<u64>,
         parallel: bool,
         num_threads: Option<usize>,
-    ) -> Result<Self, Box<dyn std::error::Error>> {
+    ) -> Result<Self, Box<dyn Error>> {
         let deck_a = Deck::from_file(deck_a_path)?;
         let deck_b = Deck::from_file(deck_b_path)?;
         Simulation::new_with_decks(
@@ -115,7 +115,7 @@ impl Simulation {
         seed: Option<u64>,
         parallel: bool,
         num_threads: Option<usize>,
-    ) -> Result<Self, Box<dyn std::error::Error>> {
+    ) -> Result<Self, Box<dyn Error>> {
         Ok(Simulation {
             deck_a,
             deck_b,
@@ -142,9 +142,9 @@ impl Simulation {
         seed: Option<u64>,
         parallel: bool,
         num_threads: Option<usize>,
-    ) -> Result<Self, Box<dyn std::error::Error>>
+    ) -> Result<Self, Box<dyn Error>>
     where
-        F: Fn(Deck, Deck) -> Vec<Box<dyn crate::players::Player>> + Send + Sync + 'static,
+        F: Fn(Deck, Deck) -> Vec<Box<dyn Player>> + Send + Sync + 'static,
     {
         Ok(Simulation {
             deck_a,
@@ -324,7 +324,7 @@ fn register_data_exporter(simulation: Simulation, output_folder: String) -> Simu
     let output_path = PathBuf::from(output_folder);
 
     // Create the output folder if it doesn't exist
-    if let Err(e) = std::fs::create_dir_all(&output_path) {
+    if let Err(e) = fs::create_dir_all(&output_path) {
         panic!(
             "Failed to create data output folder {:?}: {}",
             output_path, e
@@ -347,7 +347,7 @@ fn register_replay_recorder(
 ) -> Simulation {
     let output_path = PathBuf::from(replay_dir);
 
-    if let Err(e) = std::fs::create_dir_all(&output_path) {
+    if let Err(e) = fs::create_dir_all(&output_path) {
         panic!(
             "Failed to create replay output folder {:?}: {}",
             output_path, e
@@ -498,7 +498,7 @@ pub fn play(deck_a_path: &str, deck_b_path: &str, config: PlayConfig) -> PlayRes
 
     let replay_path = PathBuf::from(&config.replay_dir).join(format!("{game_id}.json"));
     let replay_json = fs::read_to_string(&replay_path).expect("play() just wrote this replay file");
-    let replay: crate::replay::Replay =
+    let replay: Replay =
         serde_json::from_str(&replay_json).expect("play() just wrote a valid replay file");
 
     PlayResult {
@@ -523,12 +523,12 @@ pub fn create_progress_bar(total: u64) -> ProgressBar {
         .expect("Failed to set progress bar template")
         .progress_chars("#>-"),
     );
-    pb.enable_steady_tick(std::time::Duration::from_millis(100));
+    pb.enable_steady_tick(Duration::from_millis(100));
     pb
 }
 
 /// Print simulation statistics to the console
-pub fn print_stats(stats: &crate::simulation_event_handler::ComputedStats) {
+pub fn print_stats(stats: &ComputedStats) {
     warn!(
         "Ran {} simulations in {} ({} per game)!",
         stats.num_games.to_formatted_string(&Locale::en),

@@ -1,9 +1,11 @@
 use deckgym::{
-    actions::SimpleAction,
+    actions::{Action, SimpleAction},
     card_ids::CardId,
     database::get_card_by_enum,
     models::{Card, EnergyType, PlayedCard},
-    test_support::{get_test_game_with_board, play_trainer, trainer_from_id},
+    test_support::{
+        get_initialized_game_with_board, get_test_game_with_board, play_trainer, trainer_from_id,
+    },
     Game,
 };
 
@@ -136,7 +138,7 @@ fn test_pokemon_flute_benches_a_basic_from_opponent_discard() {
         actor, 0,
         "The Pokémon Flute player chooses which Basic to bench"
     );
-    let choices: Vec<&deckgym::actions::Action> = actions
+    let choices: Vec<&Action> = actions
         .iter()
         .filter(|a| {
             matches!(
@@ -207,7 +209,7 @@ fn test_hitting_hammer_discards_energy_only_on_double_heads() {
     let mut discarded = 0;
     let mut untouched = 0;
     for seed in 0..40u64 {
-        let mut game = deckgym::test_support::get_initialized_game_with_board(
+        let mut game = get_initialized_game_with_board(
             seed,
             0,
             3,

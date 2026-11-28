@@ -7,6 +7,7 @@ use deckgym::{
     },
     Game,
 };
+use std::collections::BTreeSet;
 
 /// Player 0: a damaged Bulbasaur (10 HP left) Active, an undamaged Charmander and a damaged
 /// Squirtle (10 HP left) on the Bench, Sweet Honey in hand.
@@ -45,7 +46,7 @@ fn hp(game: &Game<'static>, in_play_idx: usize) -> u32 {
 /// heads, heal 20 damage from that Pokémon." The Pokémon is chosen first; the coins come after.
 #[test]
 fn test_sweet_honey_heals_20_per_heads_until_tails() {
-    let mut healed_amounts = std::collections::BTreeSet::new();
+    let mut healed_amounts = BTreeSet::new();
     for seed in 0..60u64 {
         let mut game = honey_game(seed, CardId::C1119SweetHoney);
         let choices = play_honey(&mut game, CardId::C1119SweetHoney);
@@ -104,7 +105,7 @@ fn test_sweet_honey_chooses_a_damaged_pokemon_before_flipping() {
 /// After the choice, the heal is 0, 20, 40, ... on the chosen Pokémon only.
 #[test]
 fn test_sweet_honey_heals_the_chosen_benched_pokemon() {
-    let mut healed_amounts = std::collections::BTreeSet::new();
+    let mut healed_amounts = BTreeSet::new();
     for seed in 0..60u64 {
         let mut game = honey_game(seed, CardId::C1119SweetHoney);
         let choices = play_honey(&mut game, CardId::C1119SweetHoney);
@@ -112,7 +113,10 @@ fn test_sweet_honey_heals_the_chosen_benched_pokemon() {
         game.apply_action(&choices[1]);
         let healed = hp(&game, 2) - 10;
         // 20 per heads, up to Squirtle's full 60 HP (a heal of 60 or more leaves it at 60).
-        assert!(healed % 20 == 0 || hp(&game, 2) == 60, "healed {healed}");
+        assert!(
+            healed.is_multiple_of(20) || hp(&game, 2) == 60,
+            "healed {healed}"
+        );
         assert_eq!(hp(&game, 0), 10, "the Active isn't healed");
         healed_amounts.insert(healed);
     }

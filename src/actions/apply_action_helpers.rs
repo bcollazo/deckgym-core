@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, mem};
 
 use log::debug;
 use rand::rngs::StdRng;
@@ -14,7 +14,7 @@ use crate::{
         get_delayed_counterattack_damage, modify_damage, on_attack_knockout, on_end_turn,
         on_knockout, should_poison_attacker, DamageModifierContext,
     },
-    models::{Card, PlayedCard, StatusCondition, TrainerType},
+    models::{Card, EnergyType, PlayedCard, StatusCondition, TrainerType},
     state::GameOutcome,
     tools::has_tool,
     State,
@@ -366,7 +366,7 @@ fn apply_pokemon_checkup(
         mutated_state.knocked_out_by_opponent_attack_this_turn;
     mutated_state.knocked_out_by_opponent_attack_this_turn = false;
     mutated_state.knocked_out_types_last_turn =
-        std::mem::take(&mut mutated_state.knocked_out_types_this_turn);
+        mem::take(&mut mutated_state.knocked_out_types_this_turn);
 }
 
 fn finish_turn_after_checkup(state: &mut State, rng: &mut StdRng) {
@@ -867,7 +867,7 @@ fn apply_dark_pendant_trigger(state: &mut State, attacking_player: usize, target
         return;
     };
     if !has_tool(defender, CardId::A4154DarkPendant)
-        || !defender.is_type(crate::models::EnergyType::Darkness)
+        || !defender.is_type(EnergyType::Darkness)
         || state.hands[attacking_player].is_empty()
     {
         return;
@@ -1280,8 +1280,12 @@ fn noop_mutation() -> Mutation {
 
 #[cfg(test)]
 mod tests {
+
     use super::*;
-    use crate::{card_ids::CardId, database::get_card_by_enum, hooks::to_playable_card};
+    use crate::{
+        actions::apply_evolve, card_ids::CardId, database::get_card_by_enum,
+        hooks::to_playable_card, test_support::get_test_game_with_board,
+    };
     use rand::SeedableRng;
 
     #[test]
@@ -1328,7 +1332,7 @@ mod tests {
     /// Player 0's Mankey is Asleep, with `num_coins` Checkup coins from Soothing Lullaby or an
     /// ordinary Sleep for `None`; a Bulbasaur waits on its Bench.
     fn mankey_asleep(num_coins: Option<usize>) -> State {
-        let game = crate::test_support::get_test_game_with_board(
+        let game = get_test_game_with_board(
             vec![
                 PlayedCard::from_id(CardId::PA017Mankey),
                 PlayedCard::from_id(CardId::A1001Bulbasaur),
@@ -1406,7 +1410,7 @@ mod tests {
         let mut state = mankey_asleep(Some(2));
         let primeape = get_card_by_enum(CardId::A1142Primeape);
         state.hands[0] = vec![primeape.clone()];
-        crate::actions::apply_evolve(0, &mut state, &primeape, 0, false);
+        apply_evolve(0, &mut state, &primeape, 0, false);
         assert!(!state.get_active(0).is_asleep());
         assert_eq!(state.get_active(0).sleep_checkup_coins(), 1);
     }

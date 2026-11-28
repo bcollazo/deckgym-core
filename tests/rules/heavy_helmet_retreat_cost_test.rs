@@ -16,6 +16,7 @@ use deckgym::{
     test_support::{attack_action, get_test_game_with_board},
     Game,
 };
+use std::mem;
 
 fn with_helmet(card_id: CardId) -> PlayedCard {
     PlayedCard::from_id(card_id).with_tool(get_card_by_enum(CardId::B1219HeavyHelmet))
@@ -81,7 +82,7 @@ fn test_heavy_helmet_on_the_bench_ignores_ariados() {
         PlayedCard::from_id(CardId::A1001Bulbasaur),
         with_helmet(CardId::A1128Mewtwo),
     ];
-    let mut game: Game<'static> = get_test_game_with_board(std::mem::take(&mut player_0), player_1);
+    let mut game: Game<'static> = get_test_game_with_board(mem::take(&mut player_0), player_1);
     let before = game.get_state_clone().get_remaining_hp(1, 1);
     game.apply_action(&Action {
         actor: 0,

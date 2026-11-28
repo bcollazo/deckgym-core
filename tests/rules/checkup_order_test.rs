@@ -10,7 +10,7 @@ use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
     models::{PlayedCard, StatusCondition},
-    test_support::get_test_game_with_board,
+    test_support::{get_initialized_game_with_board, get_test_game_with_board},
     Game,
 };
 
@@ -113,7 +113,7 @@ fn test_burn_damage_lands_before_its_recovery_flip() {
     let mut saw_recovery = false;
     let mut saw_still_burned = false;
     for seed in 0..30u64 {
-        let mut game = deckgym::test_support::get_initialized_game_with_board(
+        let mut game = get_initialized_game_with_board(
             seed,
             0,
             3,

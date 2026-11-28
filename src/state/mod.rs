@@ -10,14 +10,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::hash::Hash;
 
 use crate::{
-    actions::abilities::AbilityMechanic,
-    actions::SimpleAction,
+    actions::{abilities::AbilityMechanic, Action, SimpleAction},
+    card_ids::CardId,
     deck::Deck,
     effects::{CardEffect, TurnEffect},
     models::{Card, EnergyType, StatusCondition},
     move_generation,
     stadiums::is_starting_plains_active,
-    tools::has_tool,
+    tools::{has_tool, tool_position},
 };
 
 pub use played_card::{has_serperior_jungle_totem, PlayedCard};
@@ -607,7 +607,7 @@ impl State {
         self.in_play_pokemon[player][in_play_idx]
             .as_ref()
             .is_some_and(|pokemon| {
-                has_tool(pokemon, crate::card_ids::CardId::B4149ClearVeil)
+                has_tool(pokemon, CardId::B4149ClearVeil)
                     || pokemon.has_ability(&AbilityMechanic::PreventOpponentAttackEffectsOnSelf)
             })
     }
@@ -675,9 +675,7 @@ impl State {
 
         // Steel Apron: "The [M] Pokémon this card is attached to ... can't be affected by any
         // Special Conditions." The immunity only applies to a [M] holder.
-        if has_tool(pokemon, crate::card_ids::CardId::A4153SteelApron)
-            && pokemon.is_type(EnergyType::Metal)
-        {
+        if has_tool(pokemon, CardId::A4153SteelApron) && pokemon.is_type(EnergyType::Metal) {
             debug!("Steel Apron: Pokémon is immune to status conditions");
             return;
         }
@@ -834,12 +832,12 @@ impl State {
         &mut self,
         player: usize,
         in_play_idx: usize,
-        tool_id: crate::card_ids::CardId,
+        tool_id: CardId,
     ) {
         let pokemon = self.in_play_pokemon[player][in_play_idx]
             .as_ref()
             .expect("Pokemon should be there if discarding tool");
-        let tool_idx = crate::tools::tool_position(pokemon, tool_id)
+        let tool_idx = tool_position(pokemon, tool_id)
             .expect("Expected the tool to be attached when discarding it");
         self.discard_tool_at(player, in_play_idx, tool_idx);
     }
@@ -1038,7 +1036,7 @@ impl State {
 
     /// Generate all possible actions for the current game state.
     /// Returns a tuple of (actor, actions) where actor is the player who must act.
-    pub fn generate_possible_actions(&self) -> (usize, Vec<crate::actions::Action>) {
+    pub fn generate_possible_actions(&self) -> (usize, Vec<Action>) {
         move_generation::generate_possible_actions(self)
     }
 }

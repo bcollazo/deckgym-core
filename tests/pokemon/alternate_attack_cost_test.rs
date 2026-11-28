@@ -2,7 +2,7 @@ use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
     models::{EnergyType, PlayedCard},
-    test_support::get_test_game_with_board,
+    test_support::{attack_action, get_test_game_with_board},
 };
 
 fn offers_attack(game: &deckgym::Game, title: &str) -> bool {
@@ -48,7 +48,7 @@ fn test_defiant_spark_deals_its_damage_under_the_reduced_cost() {
 
     game.apply_action(&Action {
         actor: 0,
-        action: deckgym::test_support::attack_action(CardId::A4a031Boltund, 0),
+        action: attack_action(CardId::A4a031Boltund, 0),
         is_stack: false,
     });
 

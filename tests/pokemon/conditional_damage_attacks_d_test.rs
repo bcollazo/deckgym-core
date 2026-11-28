@@ -1,7 +1,7 @@
 use deckgym::{
-    actions::Action,
+    actions::{Action, SimpleAction},
     card_ids::CardId,
-    models::{EnergyType, PlayedCard},
+    models::{EnergyType, PlayedCard, StatusCondition},
     test_support::{attack_action, get_test_game_with_board},
 };
 
@@ -53,8 +53,8 @@ fn test_team_rockets_magmar_derisive_roasting_scales_with_special_conditions() {
     // Two conditions: 10 + 2 * 50 = 110.
     let mut state = game.get_state_clone();
     state.current_player = 0;
-    state.apply_status_condition(1, 0, deckgym::models::StatusCondition::Poisoned);
-    state.apply_status_condition(1, 0, deckgym::models::StatusCondition::Burned);
+    state.apply_status_condition(1, 0, StatusCondition::Poisoned);
+    state.apply_status_condition(1, 0, StatusCondition::Burned);
     game.set_state(state);
 
     game.apply_action(&Action {
@@ -125,7 +125,7 @@ fn test_roserade_poison_ring_poisons_and_blocks_retreat() {
         assert!(
             !choices
                 .iter()
-                .any(|choice| matches!(choice.action, deckgym::actions::SimpleAction::Retreat(_))),
+                .any(|choice| matches!(choice.action, SimpleAction::Retreat(_))),
             "Poison Ring should block the defender's retreat"
         );
     }

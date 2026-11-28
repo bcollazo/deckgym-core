@@ -1,6 +1,9 @@
 use deckgym::{
-    gameplay_stats_collector::GameplayStatsCollector, players::PlayerCode,
-    simulate::initialize_logger, simulation_event_handler::StatsCollector, Simulation,
+    gameplay_stats_collector::{AggregatedStats, GameplayStatsCollector},
+    players::PlayerCode,
+    simulate::initialize_logger,
+    simulation_event_handler::StatsCollector,
+    Simulation,
 };
 use log::warn;
 use num_format::{Locale, ToFormattedString};
@@ -60,7 +63,7 @@ fn main() {
     }
 }
 
-fn print_stats(stats: &deckgym::gameplay_stats_collector::AggregatedStats) {
+fn print_stats(stats: &AggregatedStats) {
     warn!("=== Gameplay Statistics Summary ===");
     warn!(
         "Total games: {}",
@@ -75,8 +78,8 @@ fn print_stats(stats: &deckgym::gameplay_stats_collector::AggregatedStats) {
 
     // 2. Deck Empty Statistics
     warn!("--- Deck Empty Statistics ---");
-    for player in 0..2 {
-        if let Some(avg_turn) = stats.deck_empty_avg[player] {
+    for (player, deck_empty_avg) in stats.deck_empty_avg.iter().enumerate() {
+        if let Some(avg_turn) = deck_empty_avg {
             warn!("Player {}: Deck empty avg turn: {:.1}", player, avg_turn);
         } else {
             warn!("Player {}: Deck never empty", player);
@@ -86,18 +89,17 @@ fn print_stats(stats: &deckgym::gameplay_stats_collector::AggregatedStats) {
 
     // 3. Hand Size Statistics (average across all turns)
     warn!("--- Hand Size Statistics ---");
-    for player in 0..2 {
+    for (player, hand_size) in stats.hand_sizes.iter().enumerate() {
         warn!(
             "Player {}: Average hand size: {:.2} cards",
-            player, stats.hand_sizes[player]
+            player, hand_size
         );
     }
     warn!("");
 
     // 4. Cards on Mat Statistics (show first 5 cards)
     warn!("--- Cards on Mat Statistics ---");
-    for player in 0..2 {
-        let player_cards = &stats.cards_seen[player];
+    for (player, player_cards) in stats.cards_seen.iter().enumerate() {
         warn!(
             "Player {}: {} unique cards appeared on mat",
             player,
@@ -112,8 +114,7 @@ fn print_stats(stats: &deckgym::gameplay_stats_collector::AggregatedStats) {
 
     // 5. Attack Usage Statistics (show first 5 attacks)
     warn!("--- Attack Usage Statistics ---");
-    for player in 0..2 {
-        let player_attacks = &stats.attacks_used[player];
+    for (player, player_attacks) in stats.attacks_used.iter().enumerate() {
         warn!(
             "Player {}: {} unique attacks used",
             player,

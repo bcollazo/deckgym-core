@@ -2,6 +2,7 @@ use clap::Parser;
 use deckgym::database::get_card_by_enum;
 use deckgym::temp_deck::{find_card_id, generate_temp_deck};
 use deckgym::Deck;
+use std::process;
 
 #[derive(Parser, Debug)]
 #[command(name = "temp_deck_generator")]
@@ -20,7 +21,7 @@ fn main() {
         None => {
             eprintln!("Error: Card ID '{}' not found", args.card_id);
             eprintln!("Please provide a valid card ID (e.g., 'A1 003')");
-            std::process::exit(1);
+            process::exit(1);
         }
     };
 
@@ -38,14 +39,14 @@ fn main() {
                 eprintln!("and no card name can appear more than twice.");
                 eprintln!("\nGenerated deck:");
                 eprintln!("{}", deck_string);
-                std::process::exit(1);
+                process::exit(1);
             }
         }
         Err(e) => {
             eprintln!("Error: Failed to parse generated deck: {}", e);
             eprintln!("\nGenerated deck:");
             eprintln!("{}", deck_string);
-            std::process::exit(1);
+            process::exit(1);
         }
     }
 }

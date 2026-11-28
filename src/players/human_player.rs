@@ -1,5 +1,5 @@
 use rand::rngs::StdRng;
-use std::fmt::Debug;
+use std::{fmt, fmt::Debug, io};
 
 use crate::{actions::Action, Deck, State};
 
@@ -35,7 +35,7 @@ impl Player for HumanPlayer {
         let mut valid = false;
         let mut index = 0;
         while !valid {
-            std::io::stdin().read_line(&mut input).unwrap();
+            io::stdin().read_line(&mut input).unwrap();
             index = input.trim().parse::<usize>().unwrap();
             if index != 0 && index <= possible_actions.len() {
                 valid = true;
@@ -53,7 +53,7 @@ impl Player for HumanPlayer {
 }
 
 impl Debug for HumanPlayer {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "HumanPlayer")
     }
 }

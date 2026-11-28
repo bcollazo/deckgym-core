@@ -117,13 +117,9 @@ fn test_juggler_moves_every_bench_energy_to_the_active() {
         4,
         "All 3 Bench Energy should join the Active's own 1"
     );
-    for bench_idx in 1..=2 {
+    for (bench_idx, bench_slot) in state.in_play_pokemon[0].iter().enumerate().take(3).skip(1) {
         assert!(
-            state.in_play_pokemon[0][bench_idx]
-                .as_ref()
-                .unwrap()
-                .attached_energy
-                .is_empty(),
+            bench_slot.as_ref().unwrap().attached_energy.is_empty(),
             "Bench slot {bench_idx} should be emptied"
         );
     }

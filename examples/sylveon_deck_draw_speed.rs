@@ -1,4 +1,8 @@
-use std::collections::{HashMap, HashSet};
+use std::{
+    any::Any,
+    collections::{HashMap, HashSet},
+    env,
+};
 use uuid::Uuid;
 
 use deckgym::{
@@ -6,6 +10,7 @@ use deckgym::{
     players::PlayerCode,
     simulate::initialize_logger,
     simulation_event_handler::{SimulationEventHandler, StatsCollector},
+    state::GameOutcome,
     Simulation, State,
 };
 
@@ -58,7 +63,7 @@ impl FirstTurnSeenCollector {
 
 impl SimulationEventHandler for FirstTurnSeenCollector {
     fn merge(&mut self, other: &dyn SimulationEventHandler) {
-        if let Some(other) = (other as &dyn std::any::Any).downcast_ref::<Self>() {
+        if let Some(other) = (other as &dyn Any).downcast_ref::<Self>() {
             for (key, &turn) in &other.first_turn_seen {
                 self.first_turn_seen
                     .entry(key.clone())
@@ -86,12 +91,7 @@ impl SimulationEventHandler for FirstTurnSeenCollector {
     }
 
     // Every 100 games, give a progress update
-    fn on_game_end(
-        &mut self,
-        _game_id: Uuid,
-        _state: State,
-        _result: Option<deckgym::state::GameOutcome>,
-    ) {
+    fn on_game_end(&mut self, _game_id: Uuid, _state: State, _result: Option<GameOutcome>) {
         if self.game_ids.len().is_multiple_of(1000) {
             println!(
                 "Processed {} games so far. First turn seen: {}",
@@ -107,7 +107,7 @@ impl SimulationEventHandler for FirstTurnSeenCollector {
         println!("First turn seen collected for all games. Writing to CSV...");
 
         // Write the first turn seen to a CSV file
-        let absolute_path = std::env::current_dir()
+        let absolute_path = env::current_dir()
             .expect("Failed to get current directory")
             .join("first_turn_seen.csv");
         let mut wtr = csv::Writer::from_path(&absolute_path).expect("Failed to create CSV writer");

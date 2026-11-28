@@ -1,6 +1,7 @@
 use deckgym::{
     actions::SimpleAction,
     card_ids::CardId,
+    database::get_card_by_enum,
     models::{EnergyType, PlayedCard},
     test_support::{get_initialized_game_with_board, get_test_game_with_board},
 };
@@ -139,9 +140,7 @@ fn test_surge_surfer_needs_a_stadium_in_play() {
     assert!(!can_retreat_to_bench_1(&game));
 
     let mut state = game.get_state_clone();
-    state.set_active_stadium(deckgym::database::get_card_by_enum(
-        CardId::B3154ArenaofAntiquity,
-    ));
+    state.set_active_stadium(get_card_by_enum(CardId::B3154ArenaofAntiquity));
     game.set_state(state);
     assert!(can_retreat_to_bench_1(&game));
 }

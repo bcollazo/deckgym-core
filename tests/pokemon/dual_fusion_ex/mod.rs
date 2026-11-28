@@ -2,7 +2,7 @@ use deckgym::{
     actions::Action,
     card_ids::CardId,
     database::get_card_by_enum,
-    models::PlayedCard,
+    models::{Card, PlayedCard},
     test_support::{attack_action, get_initialized_game_with_board},
     Game,
 };
@@ -18,7 +18,7 @@ fn durable() -> PlayedCard {
     )
 }
 fn ready(id: CardId, index: usize) -> PlayedCard {
-    let deckgym::models::Card::Pokemon(p) = get_card_by_enum(id) else {
+    let Card::Pokemon(p) = get_card_by_enum(id) else {
         panic!("Pokémon required")
     };
     PlayedCard::from_id(id).with_energy(p.attacks[index].energy_required.clone())

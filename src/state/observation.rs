@@ -1,9 +1,14 @@
 //! Read-only public rule context for agents; deliberately excludes hands and deck contents.
+
 use std::sync::Arc;
 
 use super::{PendingCoinReflip, State};
-use crate::effects::{CardEffect, TurnEffect};
 use crate::models::{Attack, Card, EnergyType, TrainerCard, TrainerType};
+use crate::{
+    actions::Action,
+    effects::{CardEffect, TurnEffect},
+    hooks::get_effective_attack_cost,
+};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -94,7 +99,7 @@ impl State {
 
     /// Authoritative cost of an active Pokemon's attack, including cost substitutions/modifiers.
     pub fn effective_attack_cost(&self, player: usize, attack: &Attack) -> Vec<EnergyType> {
-        crate::hooks::get_effective_attack_cost(attack, self, player)
+        get_effective_attack_cost(attack, self, player)
     }
 
     pub fn effective_attached_energy(&self, player: usize, slot: usize) -> Vec<EnergyType> {
@@ -114,7 +119,7 @@ impl State {
     /// Agent transport snapshot, not a simulatable state. Hidden card identities are
     /// replaced by placeholders, preserving zone lengths. Only the current legal
     /// choices are retained; future stacked choices may contain undisclosed cards.
-    pub fn agent_snapshot(&self, viewer: usize, actions: &[crate::actions::Action]) -> State {
+    pub fn agent_snapshot(&self, viewer: usize, actions: &[Action]) -> State {
         assert!(viewer < 2 && actions.iter().all(|a| a.actor == viewer));
         let mut snapshot = self.clone();
         let unknown = Card::Trainer(Arc::new(TrainerCard {

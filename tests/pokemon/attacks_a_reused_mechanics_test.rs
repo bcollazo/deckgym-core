@@ -7,7 +7,7 @@ use deckgym::{
     card_ids::CardId,
     database::get_card_by_enum,
     models::{EnergyType, PlayedCard},
-    test_support::{attack_action, get_test_game_with_board},
+    test_support::{attack_action, get_initialized_game_with_board, get_test_game_with_board},
     Game,
 };
 
@@ -266,7 +266,7 @@ fn test_team_rockets_sneasel_group_beatdown_scales_with_own_board() {
     let mut saw_damage = false;
 
     for seed in 0..20 {
-        let mut game = deckgym::test_support::get_initialized_game_with_board(
+        let mut game = get_initialized_game_with_board(
             seed,
             0,
             3,
