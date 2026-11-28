@@ -6,7 +6,7 @@ use deckgym::{
     test_support::get_initialized_game,
 };
 
-fn barry_trainer_card() -> TrainerCard {
+fn barry_trainer_card() -> std::sync::Arc<TrainerCard> {
     match get_card_by_enum(CardId::A2a074Barry) {
         Card::Trainer(tc) => tc,
         _ => panic!("Expected trainer card"),

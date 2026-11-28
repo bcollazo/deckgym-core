@@ -7,6 +7,7 @@ use crate::{
     Deck, Game,
 };
 use lazy_static::lazy_static;
+use std::sync::Arc;
 
 pub fn load_test_decks() -> (Deck, Deck) {
     let deck_a_filename = "venusaur-exeggutor.txt";
@@ -88,7 +89,7 @@ lazy_static! {
 }
 
 /// Returns the `TrainerCard` definition for a card id.
-pub fn trainer_from_id(card_id: CardId) -> TrainerCard {
+pub fn trainer_from_id(card_id: CardId) -> Arc<TrainerCard> {
     match get_card_by_enum(card_id) {
         Card::Trainer(trainer_card) => trainer_card,
         _ => panic!("Expected trainer card"),
@@ -96,7 +97,7 @@ pub fn trainer_from_id(card_id: CardId) -> TrainerCard {
 }
 
 /// Plays a trainer card from hand via the public `Game` API.
-pub fn play_trainer(game: &mut Game<'static>, actor: usize, trainer_card: TrainerCard) {
+pub fn play_trainer(game: &mut Game<'static>, actor: usize, trainer_card: Arc<TrainerCard>) {
     game.apply_action(&Action {
         actor,
         action: SimpleAction::Play { trainer_card },

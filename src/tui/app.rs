@@ -522,7 +522,7 @@ mod tests {
     }
 
     fn test_pokemon(name: &str) -> Card {
-        Card::Pokemon(PokemonCard {
+        Card::Pokemon(std::sync::Arc::new(PokemonCard {
             id: format!("test-{name}"),
             name: name.to_string(),
             stage: 0,
@@ -536,7 +536,7 @@ mod tests {
             retreat_cost: vec![],
             rarity: String::new(),
             booster_pack: String::new(),
-        })
+        }))
     }
 
     #[test]
@@ -555,14 +555,14 @@ mod tests {
                 is_turn_energy: true,
             }),
             action(SimpleAction::Play {
-                trainer_card: TrainerCard {
+                trainer_card: std::sync::Arc::new(TrainerCard {
                     id: "potion".to_string(),
                     trainer_card_type: TrainerType::Item,
                     name: "Potion".to_string(),
                     effect: String::new(),
                     rarity: String::new(),
                     booster_pack: String::new(),
-                },
+                }),
             }),
             action(SimpleAction::Evolve {
                 evolution: test_pokemon("Ivysaur"),

@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use crate::models::{Attack, Card, EnergyType, StatusCondition, TrainerCard};
 use serde::{Deserialize, Serialize};
 use std::fmt;
@@ -22,7 +24,7 @@ pub enum SimpleAction {
         amount: u8,
     },
     Play {
-        trainer_card: TrainerCard,
+        trainer_card: Arc<TrainerCard>,
     },
 
     // Card because of the fossil Trainer Cards...

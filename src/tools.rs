@@ -1,4 +1,4 @@
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock};
 
 use crate::{
     card_ids::CardId,
@@ -111,7 +111,7 @@ pub(crate) fn tool_position(played_card: &PlayedCard, reference_tool_id: CardId)
 }
 
 pub(crate) fn enumerate_tool_choices<'a>(
-    trainer_card: &TrainerCard,
+    trainer_card: &Arc<TrainerCard>,
     state: &'a State,
     actor: usize,
 ) -> Vec<(usize, &'a PlayedCard)> {

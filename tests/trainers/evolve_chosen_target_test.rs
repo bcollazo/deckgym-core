@@ -11,7 +11,7 @@ use deckgym::{
     Game,
 };
 
-fn trainer(card_id: CardId) -> TrainerCard {
+fn trainer(card_id: CardId) -> std::sync::Arc<TrainerCard> {
     get_card_by_enum(card_id).as_trainer()
 }
 
@@ -21,7 +21,7 @@ fn game_with(
     seed: u64,
     board: Vec<PlayedCard>,
     deck: Vec<CardId>,
-    card: &TrainerCard,
+    card: &std::sync::Arc<TrainerCard>,
 ) -> Game<'static> {
     let mut game = get_initialized_game(seed);
     let mut state = game.get_state_clone();
@@ -34,7 +34,7 @@ fn game_with(
     game
 }
 
-fn play(game: &mut Game<'static>, card: &TrainerCard) {
+fn play(game: &mut Game<'static>, card: &std::sync::Arc<TrainerCard>) {
     game.apply_action(&Action {
         actor: 0,
         action: SimpleAction::Play {

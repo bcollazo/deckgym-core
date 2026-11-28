@@ -17,7 +17,7 @@ fn played_with_hp(card_id: CardId, hp: u32) -> PlayedCard {
 fn test_iron_moth_thermal_gust_at_least_one_head_with_will() {
     use deckgym::{database::get_card_by_enum, models::Card};
 
-    fn trainer_from_id(card_id: CardId) -> deckgym::models::TrainerCard {
+    fn trainer_from_id(card_id: CardId) -> std::sync::Arc<deckgym::models::TrainerCard> {
         match get_card_by_enum(card_id) {
             Card::Trainer(t) => t,
             _ => panic!("Expected trainer card"),

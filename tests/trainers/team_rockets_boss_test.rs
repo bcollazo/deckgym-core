@@ -6,7 +6,7 @@ use deckgym::{
     test_support::get_initialized_game,
 };
 
-fn make_boss_trainer_card() -> TrainerCard {
+fn make_boss_trainer_card() -> std::sync::Arc<TrainerCard> {
     get_card_by_enum(CardId::B4a071TeamRocketsBoss).as_trainer()
 }
 

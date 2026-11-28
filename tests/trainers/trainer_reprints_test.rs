@@ -32,7 +32,7 @@ fn offered_moves(game: &mut Game<'static>, card_id: CardId) -> Vec<SimpleAction>
     actions.into_iter().map(|a| a.action).collect()
 }
 
-fn pokemon(card_id: CardId) -> deckgym::models::PokemonCard {
+fn pokemon(card_id: CardId) -> std::sync::Arc<deckgym::models::PokemonCard> {
     match get_card_by_enum(card_id) {
         Card::Pokemon(p) => p,
         _ => panic!("Expected a Pokémon"),

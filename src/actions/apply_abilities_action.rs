@@ -1,4 +1,5 @@
 use core::panic;
+use std::sync::Arc;
 
 use log::debug;
 use rand::{rngs::StdRng, Rng};
@@ -896,7 +897,7 @@ fn use_random_opponent_supporter_effect(actor: usize, state: &State) -> Outcomes
 /// now: implemented (`trainer_move_generation_implementation` returns `Some`) and currently
 /// playable (it returns a non-empty action list). Duplicated copies are kept so that holding two
 /// of the same Supporter doubles its chance of being picked.
-fn copyable_opponent_supporters(actor: usize, state: &State) -> Vec<TrainerCard> {
+fn copyable_opponent_supporters(actor: usize, state: &State) -> Vec<Arc<TrainerCard>> {
     let opponent = (actor + 1) % 2;
     state.hands[opponent]
         .iter()
