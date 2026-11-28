@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use crate::{
     card_ids::CardId,
-    database::get_card_by_enum,
+    database::{get_card_by_enum, get_card_ref_by_enum},
     models::{Card, PlayedCard, TrainerCard, TrainerType},
     State,
 };
@@ -103,11 +103,13 @@ pub fn has_tool(played_card: &PlayedCard, reference_tool_id: CardId) -> bool {
 /// remove *that* Tool specifically (Lum Berry and Sitrus Berry discard themselves; Metal Core
 /// Barrier is discarded at the end of the opponent's turn) rather than all of them.
 pub(crate) fn tool_position(played_card: &PlayedCard, reference_tool_id: CardId) -> Option<usize> {
-    let reference_effect = tool_effect_text_from_card_id(reference_tool_id);
+    // Borrow rather than clone: this runs for every HP and damage calculation, and cloning the
+    // reference card (name, effect text, attacks) used to dominate simulation time.
+    let reference_effect = &ensure_tool_card(get_card_ref_by_enum(reference_tool_id)).effect;
     played_card
         .attached_tools
         .iter()
-        .position(|attached_tool| ensure_tool_card(attached_tool).effect == reference_effect)
+        .position(|attached_tool| &ensure_tool_card(attached_tool).effect == reference_effect)
 }
 
 pub(crate) fn enumerate_tool_choices<'a>(

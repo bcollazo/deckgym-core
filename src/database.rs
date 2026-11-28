@@ -105274,9 +105274,14 @@ fn populate_database_chunk_35(map: &mut HashMap<CardId, Card>) {
     );
 }
 
-pub fn get_card_by_enum(id: CardId) -> Card {
+/// Borrows a card from the database. Prefer this over `get_card_by_enum` in hot paths:
+/// cloning a `Card` copies its name, effect text and attacks.
+pub fn get_card_ref_by_enum(id: CardId) -> &'static Card {
     DATABASE
         .get(&id)
         .unwrap_or_else(|| panic!("Missing generated card for {:?}", id))
-        .clone()
+}
+
+pub fn get_card_by_enum(id: CardId) -> Card {
+    get_card_ref_by_enum(id).clone()
 }

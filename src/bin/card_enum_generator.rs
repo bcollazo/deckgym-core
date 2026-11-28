@@ -163,11 +163,18 @@ fn print_database(card_map: &IndexMap<String, Card>) {
         println!("}}");
         println!();
     }
-    println!("pub fn get_card_by_enum(id: CardId) -> Card {{");
+    println!(
+        "/// Borrows a card from the database. Prefer this over `get_card_by_enum` in hot paths:"
+    );
+    println!("/// cloning a `Card` copies its name, effect text and attacks.");
+    println!("pub fn get_card_ref_by_enum(id: CardId) -> &'static Card {{");
     println!("    DATABASE");
     println!("        .get(&id)");
     println!("        .unwrap_or_else(|| panic!(\"Missing generated card for {{:?}}\", id))");
-    println!("        .clone()");
+    println!("}}");
+    println!();
+    println!("pub fn get_card_by_enum(id: CardId) -> Card {{");
+    println!("    get_card_ref_by_enum(id).clone()");
     println!("}}");
 }
 
