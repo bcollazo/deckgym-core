@@ -224,7 +224,7 @@ impl Simulation {
             .and_then(|cbs| cbs.on_game_complete.as_ref());
 
         // Closure to run a single simulation
-        let run_single_simulation = |_| {
+        let run_single_simulation = |game_index: u32| {
             // Make a thread-local event handler for this simulation
             let mut event_handler = CompositeSimulationEventHandler::new(
                 self.handler_factories
@@ -244,7 +244,12 @@ impl Simulation {
                     self.bot_timeout,
                 )
             };
-            let seed = self.seed.unwrap_or(rand::random::<u64>());
+            // With a fixed seed, game i of the run plays seed + i: the run as a whole is
+            // reproducible, and its games do not all start from the same deal.
+            let seed = match self.seed {
+                Some(seed) => seed.wrapping_add(u64::from(game_index)),
+                None => rand::random::<u64>(),
+            };
             let game_id = Uuid::new_v4();
             let player_names = [format!("{:?}", players[0]), format!("{:?}", players[1])];
             let decks = [players[0].get_deck(), players[1].get_deck()];

@@ -39,7 +39,7 @@ enum Commands {
         #[arg(short, long)]
         num: u32,
 
-        /// Seed for random number generation
+        /// Seed for random number generation (game i, counting from 0, plays seed + i)
         #[arg(short, long)]
         seed: Option<u64>,
 
