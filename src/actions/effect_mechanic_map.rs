@@ -3664,7 +3664,18 @@ pub static EFFECT_MECHANIC_MAP: LazyLock<HashMap<&'static str, Mechanic>> = Lazy
     // Team Rocket's Slowpoke - Scavenge
     map.insert(
         "Put a random Item card from your discard pile into your hand.",
-        Mechanic::RandomItemFromDiscardToHand,
+        Mechanic::RandomCardFromDiscardToHand {
+            trainer_type: Some(TrainerType::Item),
+            coin_flip: false,
+        },
+    );
+    // Lechonk - Follow the Scent
+    map.insert(
+        "Flip a coin. If heads, put a random card from your discard pile into your hand.",
+        Mechanic::RandomCardFromDiscardToHand {
+            trainer_type: None,
+            coin_flip: true,
+        },
     );
     // Sandy Shocks - Pull In and Pound / Team Rocket's Hypno - Entrap
     map.insert(

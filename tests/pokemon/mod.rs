@@ -32,6 +32,7 @@ mod breloom_test;
 mod budew_prickly_powder_test;
 mod c1_grass_fire_test;
 mod c1_water_test;
+mod c2_attacks;
 mod c2_psychic_test;
 mod c2_water_test;
 mod camerupt_eruption_test;
