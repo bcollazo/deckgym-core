@@ -1,6 +1,7 @@
 use deckgym::{
     actions::Action,
     card_ids::CardId,
+    database::get_card_by_enum,
     models::{EnergyType, PlayedCard},
     test_support::{attack_action, get_test_game_with_board},
 };
@@ -128,4 +129,43 @@ fn test_sinistea_dual_draw_each_player_draws() {
     assert_eq!(after.hands[0].len(), h0 + 1);
     assert_eq!(after.hands[1].len(), h1 + 1);
     assert_eq!(after.get_active(1).get_remaining_hp(), SNORLAX_HP);
+}
+
+/// Polteageist - Poltergeist: 40 damage for each Trainer card in the opponent's hand.
+#[test]
+fn test_polteageist_poltergeist_counts_trainers_in_opponent_hand() {
+    for id in [CardId::C2049Polteageist, CardId::C2094Polteageist] {
+        let mut game = get_test_game_with_board(
+            vec![PlayedCard::from_id(id).with_energy(vec![EnergyType::Psychic])],
+            vec![PlayedCard::from_id(CardId::A1211Snorlax)],
+        );
+        let mut state = game.get_state_clone();
+        state.hands[1] = vec![
+            get_card_by_enum(CardId::A1219Erika),
+            get_card_by_enum(CardId::PA001Potion),
+            get_card_by_enum(CardId::A1001Bulbasaur),
+        ];
+        game.set_state(state);
+        attack(&mut game, id);
+        assert_eq!(
+            game.get_state_clone().get_active(1).get_remaining_hp(),
+            SNORLAX_HP - 80
+        );
+    }
+}
+
+#[test]
+fn test_polteageist_poltergeist_does_nothing_without_trainers() {
+    let mut game = get_test_game_with_board(
+        vec![PlayedCard::from_id(CardId::C2049Polteageist).with_energy(vec![EnergyType::Psychic])],
+        vec![PlayedCard::from_id(CardId::A1211Snorlax)],
+    );
+    let mut state = game.get_state_clone();
+    state.hands[1] = vec![get_card_by_enum(CardId::A1001Bulbasaur)];
+    game.set_state(state);
+    attack(&mut game, CardId::C2049Polteageist);
+    assert_eq!(
+        game.get_state_clone().get_active(1).get_remaining_hp(),
+        SNORLAX_HP
+    );
 }

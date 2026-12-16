@@ -360,6 +360,10 @@ pub static EFFECT_MECHANIC_MAP: LazyLock<HashMap<&'static str, Mechanic>> = Lazy
     map.insert("Draw a card.", Mechanic::DrawCard { amount: 1 });
     map.insert("Each player draws a card.", Mechanic::EachPlayerDrawsCard);
     map.insert(
+        "Look at your opponent's hand, and this attack does 40 damage for each Trainer card you find there.",
+        Mechanic::DamagePerTrainerInOpponentHand { damage_per_trainer: 40 },
+    );
+    map.insert(
         "Draw a card for each Poochyena you have in play.",
         Mechanic::DrawPerPokemonWithName {
             name: "Poochyena".to_string(),

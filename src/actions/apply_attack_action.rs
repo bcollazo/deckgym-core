@@ -1323,6 +1323,9 @@ fn forecast_effect_attack_by_mechanic(
             damage_per_card,
         } => discard_tools_from_hand_for_damage(state, *max_cards, *damage_per_card),
         Mechanic::EachPlayerDrawsCard => each_player_draws_card_attack(attack.fixed_damage),
+        Mechanic::DamagePerTrainerInOpponentHand { damage_per_trainer } => {
+            damage_per_trainer_in_opponent_hand_attack(state, *damage_per_trainer)
+        }
         Mechanic::DrawUntilHandMatchesOpponent => {
             draw_until_hand_matches_opponent(attack.fixed_damage)
         }
@@ -4098,6 +4101,20 @@ fn each_player_draws_card_attack(damage: u32) -> AttackOutcomes {
         state.maybe_draw_card(action.actor);
         state.maybe_draw_card(opponent);
     })
+}
+
+/// Polteageist - Poltergeist: damage for each Trainer card in the opponent's hand. Hands are
+/// fully observable, so "looking" at the hand has no further effect.
+fn damage_per_trainer_in_opponent_hand_attack(
+    state: &State,
+    damage_per_trainer: u32,
+) -> AttackOutcomes {
+    let opponent = (state.current_player + 1) % 2;
+    let trainer_count = state.hands[opponent]
+        .iter()
+        .filter(|card| matches!(card, Card::Trainer(_)))
+        .count() as u32;
+    active_damage_doutcome(trainer_count * damage_per_trainer)
 }
 
 fn heal_one_your_pokemon_attack(amount: u32) -> AttackOutcomes {
