@@ -112,3 +112,20 @@ fn test_hoopa_devilish_hands_with_only_active_does_all_damage_to_it() {
         SNORLAX_HP - 120
     );
 }
+
+/// Sinistea - Dual Draw: each player draws a card.
+#[test]
+fn test_sinistea_dual_draw_each_player_draws() {
+    let mut game = get_test_game_with_board(
+        vec![PlayedCard::from_id(CardId::C2048Sinistea).with_energy(vec![EnergyType::Colorless])],
+        vec![PlayedCard::from_id(CardId::A1211Snorlax)],
+    );
+    let before = game.get_state_clone();
+    let (h0, h1) = (before.hands[0].len(), before.hands[1].len());
+    attack(&mut game, CardId::C2048Sinistea);
+    game.play_until_stable();
+    let after = game.get_state_clone();
+    assert_eq!(after.hands[0].len(), h0 + 1);
+    assert_eq!(after.hands[1].len(), h1 + 1);
+    assert_eq!(after.get_active(1).get_remaining_hp(), SNORLAX_HP);
+}

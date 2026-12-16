@@ -858,6 +858,9 @@ pub enum Mechanic {
     },
     /// Aipom's Imitate: draw until your hand holds as many cards as your opponent's.
     DrawUntilHandMatchesOpponent,
+    /// Sinistea's Dual Draw: each player draws a card.
+    EachPlayerDrawsCard,
+
     /// Bewear's Superpowered Hug: flip `num_coins`; if every one is heads, the opponent's Active
     /// Pokémon is Knocked Out (so the attacker scores the point).
     AllHeadsKnockOutOpponentActive {
