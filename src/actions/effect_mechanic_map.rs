@@ -1814,6 +1814,13 @@ pub static EFFECT_MECHANIC_MAP: LazyLock<HashMap<&'static str, Mechanic>> = Lazy
         },
     );
     map.insert(
+        "Take a [W] Energy from your Energy Zone and attach it to 1 of your Benched Pokémon.",
+        Mechanic::ChargeBench {
+            energies: vec![EnergyType::Water],
+            target_benched_type: None,
+        },
+    );
+    map.insert(
         "Take a [W] Energy from your Energy Zone and attach it to 1 of your Benched Basic Pokémon.",
         Mechanic::AttachEnergyToBenchedBasic {
             energy_type: EnergyType::Water,
