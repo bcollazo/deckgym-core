@@ -804,7 +804,7 @@ fn get_eviolite_reduction(
         .as_ref()
         .expect("Defending Pokemon should be there when checking Eviolite");
     // Eviolite: "The Basic Pokémon this card is attached to takes -20 damage..."
-    if has_tool(defending_pokemon, CardId::C1123Eviolite) && defending_pokemon.card.is_basic() {
+    if has_tool(defending_pokemon, CardId::C1123Eviolite) && defending_pokemon.is_basic_in_play() {
         debug!("Eviolite: Reducing damage by 20");
         return 20;
     }
@@ -1335,7 +1335,7 @@ fn get_turn_effect_damage_reduction(
                 Some(*amount)
             }
             TurnEffect::ReducedDamageForBasicPokemon { amount, player }
-                if *player == target_player && target_pokemon.card.is_basic() =>
+                if *player == target_player && target_pokemon.is_basic_in_play() =>
             {
                 Some(*amount)
             }

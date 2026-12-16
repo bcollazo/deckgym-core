@@ -36,6 +36,24 @@ fn test_eviolite_reduces_damage_to_a_basic_holder_by_20() {
     assert_eq!(with_tool, bare - 20);
 }
 
+/// A Fossil is played "as if it were a 40-HP Basic [C] Pokémon".
+#[test]
+fn test_eviolite_works_on_a_fossil() {
+    for (with_tool, remaining_hp) in [(false, 10), (true, 30)] {
+        let mut fossil = PlayedCard::from_id(CardId::A1216HelixFossil);
+        if with_tool {
+            fossil = fossil.with_tool(get_card_by_enum(CardId::C1123Eviolite));
+        }
+        // Purrloin's Cat Kick does 30.
+        let mut game = get_test_game_with_board(
+            vec![PlayedCard::from_id(CardId::C2062Purrloin).with_energy(vec![EnergyType::Darkness])],
+            vec![fossil],
+        );
+        attack(&mut game, CardId::C2062Purrloin);
+        assert_eq!(game.get_state_clone().get_remaining_hp(1, 0), remaining_hp);
+    }
+}
+
 #[test]
 fn test_eviolite_does_nothing_on_an_evolved_holder() {
     let eviolite = get_card_by_enum(CardId::C1123Eviolite);
