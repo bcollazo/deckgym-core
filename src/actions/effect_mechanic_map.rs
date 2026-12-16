@@ -3520,6 +3520,11 @@ pub static EFFECT_MECHANIC_MAP: LazyLock<HashMap<&'static str, Mechanic>> = Lazy
             conditions: vec![StatusCondition::Poisoned, StatusCondition::Paralyzed],
         },
     );
+    // Mega Victreebel ex - Noxious Acid
+    map.insert(
+        "Your opponent's Active Pokémon is now Poisoned. Do 30 damage to this Pokémon instead of the usual amount for this Special Condition.",
+        Mechanic::InflictPoisonWithDamage { poison_damage: 30 },
+    );
     // Toxapex - Severe Poison
     map.insert(
         "Your opponent's Active Pokémon is now Poisoned. Do 40 damage to this Pokémon instead of the usual amount for this Special Condition.",
