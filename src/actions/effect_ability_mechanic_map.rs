@@ -669,6 +669,11 @@ pub static EFFECT_ABILITY_MECHANIC_MAP: LazyLock<HashMap<&'static str, AbilityMe
             AbilityMechanic::IncreaseRetreatCostForOpponentActive { amount: 1 },
         );
 
+        map.insert(
+            "As long as this Pokémon is in play, each player can't attach any Pokémon Tools from their hand.",
+            AbilityMechanic::NoToolsFromHand,
+        );
+
         // B2 and B2a mechanics
         map.insert(
             "Basic Pokémon in play (both yours and your opponent's) have no Abilities.",

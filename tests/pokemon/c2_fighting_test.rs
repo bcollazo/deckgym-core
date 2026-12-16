@@ -1,6 +1,7 @@
 use deckgym::{
-    actions::Action,
+    actions::{Action, SimpleAction},
     card_ids::CardId,
+    database::get_card_by_enum,
     models::{EnergyType, PlayedCard},
     test_support::{attack_action, get_test_game_with_board},
 };
@@ -85,4 +86,30 @@ fn test_machamp_goal_saving_chop_denies_opponent_points_next_turn() {
         assert_eq!(points_after_opponent_knocks_out_machamp(machamp, false), 1);
         assert_eq!(points_after_opponent_knocks_out_machamp(machamp, true), 0);
     }
+}
+
+/// Claydol's Seal in Clay: neither player can attach Tools from hand while it is in play.
+fn can_play_giant_cape(my_board: Vec<PlayedCard>, opp_board: Vec<PlayedCard>) -> bool {
+    let mut game = get_test_game_with_board(my_board, opp_board);
+    let mut state = game.get_state_clone();
+    state.hands[0] = vec![get_card_by_enum(CardId::A2147GiantCape)];
+    game.set_state(state);
+    let (_, actions) = game.get_state_clone().generate_possible_actions();
+    actions
+        .iter()
+        .any(|a| matches!(a.action, SimpleAction::Play { .. }))
+}
+
+#[test]
+fn test_claydol_seal_in_clay_blocks_tools_for_both_players() {
+    let bulbasaur = || PlayedCard::from_id(CardId::A1001Bulbasaur);
+    let claydol = || PlayedCard::from_id(CardId::C2056Claydol);
+    assert!(can_play_giant_cape(vec![bulbasaur()], vec![bulbasaur()]));
+    // Own Claydol (even on the Bench).
+    assert!(!can_play_giant_cape(
+        vec![bulbasaur(), claydol()],
+        vec![bulbasaur()]
+    ));
+    // Opponent's Claydol.
+    assert!(!can_play_giant_cape(vec![bulbasaur()], vec![claydol()]));
 }
