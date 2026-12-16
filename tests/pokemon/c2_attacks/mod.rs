@@ -1,5 +1,5 @@
 use deckgym::{
-    actions::Action,
+    actions::{Action, SimpleAction},
     card_ids::CardId,
     models::{EnergyType, PlayedCard},
     test_support::{attack_action, get_test_game_with_board},
@@ -26,5 +26,23 @@ fn attack(game: &mut Game<'static>, attacker: CardId) {
         is_stack: false,
     });
 }
+
+/// `actor` ends their turn; a forced promotion and the next player's draw are then resolved.
+fn end_turn(game: &mut Game<'static>, actor: usize) {
+    game.apply_action(&Action {
+        actor,
+        action: SimpleAction::EndTurn,
+        is_stack: false,
+    });
+    game.play_until_stable();
+}
+
+/// Whether `action` is legal right now.
+fn is_legal(game: &Game<'static>, action: &SimpleAction) -> bool {
+    let (_, actions) = game.get_state_clone().generate_possible_actions();
+    actions.iter().any(|possible| possible.action == *action)
+}
+
+mod bisharp_kingambit;
 mod dragapult;
 mod lechonk;
