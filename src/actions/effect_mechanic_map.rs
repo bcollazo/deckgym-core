@@ -358,6 +358,7 @@ pub static EFFECT_MECHANIC_MAP: LazyLock<HashMap<&'static str, Mechanic>> = Lazy
         },
     );
     map.insert("Draw a card.", Mechanic::DrawCard { amount: 1 });
+    map.insert("Each player draws a card.", Mechanic::EachPlayerDrawsCard);
     map.insert(
         "Draw a card for each Poochyena you have in play.",
         Mechanic::DrawPerPokemonWithName {

@@ -1322,6 +1322,7 @@ fn forecast_effect_attack_by_mechanic(
             max_cards,
             damage_per_card,
         } => discard_tools_from_hand_for_damage(state, *max_cards, *damage_per_card),
+        Mechanic::EachPlayerDrawsCard => each_player_draws_card_attack(attack.fixed_damage),
         Mechanic::DrawUntilHandMatchesOpponent => {
             draw_until_hand_matches_opponent(attack.fixed_damage)
         }
@@ -4087,6 +4088,15 @@ fn draw_and_damage_outcome(damage: u32, amount: u8) -> AttackOutcomes {
         state
             .move_generation_stack
             .push((action.actor, vec![SimpleAction::DrawCard { amount }]));
+    })
+}
+
+/// Sinistea - Dual Draw: each player draws a card.
+fn each_player_draws_card_attack(damage: u32) -> AttackOutcomes {
+    active_damage_effect_doutcome(damage, |_, state, action| {
+        let opponent = (action.actor + 1) % 2;
+        state.maybe_draw_card(action.actor);
+        state.maybe_draw_card(opponent);
     })
 }
 
