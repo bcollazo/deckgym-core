@@ -91,6 +91,11 @@ pub static EFFECT_MECHANIC_MAP: LazyLock<HashMap<&'static str, Mechanic>> = Lazy
         "1 of your opponent's Pokémon is chosen at random 4 times. For each time a Pokémon was chosen, do 50 damage to it.",
         Mechanic::RandomSpreadDamage { times: 4, damage_per_hit: 50, include_own_bench: false },
     );
+    // Hoopa - Devilish Hands
+    map.insert(
+        "1 of your opponent's Pokémon is chosen at random 6 times. For each time a Pokémon was chosen, do 20 damage to it.",
+        Mechanic::RandomSpreadDamage { times: 6, damage_per_hit: 20, include_own_bench: false },
+    );
     map.insert(
         "1 of your opponent's Pokémon is chosen at random. Do 30 damage to it.",
         Mechanic::RandomSpreadDamage {
