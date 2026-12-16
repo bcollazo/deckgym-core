@@ -68,6 +68,7 @@ pub fn forecast_trainer_action(
                 card.is_basic() && card.is_type(EnergyType::Lightning)
             })
         }
+        CardId::C2086Grimsley => grimsley_outcomes(),
         CardId::C1129PokeMartGuy => {
             card_search_outcomes_with_filter_multiple(acting_player, state, 2, |card| {
                 ["Super Potion", "Max Repel", "Full Heal"].contains(&card.get_name().as_str())
@@ -217,6 +218,23 @@ pub fn forecast_trainer_action(
         CardId::A3b069Penny => Outcomes::single_fn(penny_effect),
         _ => panic!("Unsupported Trainer Card"),
     }
+}
+
+/// Grimsley: "Flip a coin. If heads, during this turn, attacks used by your Liepard or Bisharp do
+/// +100 damage to your opponent's Active Pokémon."
+fn grimsley_outcomes() -> Outcomes {
+    Outcomes::binary_coin(
+        Box::new(|_, state, _| {
+            state.add_turn_effect(
+                TurnEffect::IncreasedDamageForSpecificPokemon {
+                    amount: 100,
+                    pokemon_names: vec!["Liepard".to_string(), "Bisharp".to_string()],
+                },
+                0,
+            );
+        }),
+        Box::new(|_, _, _| {}),
+    )
 }
 
 /// Penny: "Look at a random Supporter card that's not Penny from your opponent's deck and shuffle
