@@ -971,7 +971,10 @@ pub(crate) fn handle_knockouts(
             let ko_initiator = (ko_receiver + 1) % 2;
             // Dusknoir's Fade into Darkness / Glimmora's Shattering Crystal: on a heads flip the
             // opponent gets no points at all for this Knock Out.
+            // Checkup Knock Outs resolve just after the turn changes, before any action of the new
+            // turn, and do not belong to it.
             let points_blocked = state.current_player == ko_initiator
+                && state.actions_this_turn > 0
                 && state.get_current_turn_effects().iter().any(
                     |e| matches!(e, TurnEffect::NoPoints { player } if *player == ko_initiator),
                 );

@@ -47,3 +47,4 @@ mod bisharp_kingambit;
 mod dragapult;
 mod jirachi;
 mod lechonk;
+mod machamp;
