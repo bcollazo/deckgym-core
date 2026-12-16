@@ -1212,9 +1212,13 @@ pub enum Mechanic {
         times: usize,
         damage_per_hit: u32,
     },
-    /// Team Rocket's Slowpoke's Scavenge: put a random Item card from your discard pile into
-    /// your hand.
-    RandomItemFromDiscardToHand,
+    /// Team Rocket's Slowpoke's Scavenge / Lechonk's Follow the Scent: put a random card of
+    /// `trainer_type` (`None` for any card) from your discard pile into your hand. With
+    /// `coin_flip`, only if the coin is heads.
+    RandomCardFromDiscardToHand {
+        trainer_type: Option<TrainerType>,
+        coin_flip: bool,
+    },
     /// Golurk's Heavy Rocket / Team Rocket's Wobbuffet's Rocket Frenzy: reveal the top `count`
     /// cards of your deck, deal `damage_per_match` for each revealed card matching `criterion`,
     /// then shuffle the revealed cards back in. The attack's `fixed_damage` is the per-match

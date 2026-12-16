@@ -1435,8 +1435,11 @@ fn forecast_effect_attack_by_mechanic(
             times,
             damage_per_hit,
         } => random_bench_damage(state, attack.fixed_damage, *times, *damage_per_hit),
-        Mechanic::RandomItemFromDiscardToHand => {
-            random_item_from_discard_to_hand(attack.fixed_damage)
+        Mechanic::RandomCardFromDiscardToHand {
+            trainer_type,
+            coin_flip,
+        } => {
+            random_card_from_discard_to_hand(attack.fixed_damage, trainer_type.clone(), *coin_flip)
         }
         Mechanic::RevealTopDamagePerMatch {
             count,
@@ -6036,24 +6039,31 @@ fn random_bench_damage(
     AttackOutcomes::from_parts(probabilities, attack_outcomes)
 }
 
-/// Team Rocket's Slowpoke's Scavenge.
-fn random_item_from_discard_to_hand(damage: u32) -> AttackOutcomes {
-    active_damage_effect_doutcome(damage, move |rng, state, action| {
-        let item_indices: Vec<usize> = state.discard_piles[action.actor]
+/// Team Rocket's Slowpoke's Scavenge / Lechonk's Follow the Scent.
+fn random_card_from_discard_to_hand(
+    damage: u32,
+    trainer_type: Option<TrainerType>,
+    coin_flip: bool,
+) -> AttackOutcomes {
+    let recover = active_damage_effect_outcome(damage, move |rng, state, action| {
+        let matching_indices: Vec<usize> = state.discard_piles[action.actor]
             .iter()
             .enumerate()
-            .filter(|(_, card)| {
-                matches!(card, Card::Trainer(trainer) if trainer.trainer_card_type == TrainerType::Item)
-            })
+            .filter(|(_, card)| hand_card_matches_trainer_type(card, &trainer_type))
             .map(|(idx, _)| idx)
             .collect();
-        if item_indices.is_empty() {
+        if matching_indices.is_empty() {
             return;
         }
-        let picked = item_indices[rng.gen_range(0..item_indices.len())];
+        let picked = matching_indices[rng.gen_range(0..matching_indices.len())];
         let card = state.discard_piles[action.actor].remove(picked);
         state.hands[action.actor].push(card);
-    })
+    });
+    if coin_flip {
+        AttackOutcomes::binary_coin(recover, active_damage_outcome(damage))
+    } else {
+        AttackOutcomes::single(recover)
+    }
 }
 
 /// Golurk's Heavy Rocket / Team Rocket's Wobbuffet's Rocket Frenzy. The deck order in `State` is
