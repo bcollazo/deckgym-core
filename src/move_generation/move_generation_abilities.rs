@@ -64,6 +64,12 @@ fn can_use_ability_by_mechanic(
             can_use_heal_one_your_pokemon_ex_and_discard_random_energy(state, card)
         }
         AbilityMechanic::DamageOneOpponentPokemon { .. } => !card.ability_used,
+        AbilityMechanic::DamageEachDamagedOpponentPokemon { .. } => {
+            !card.ability_used
+                && state
+                    .enumerate_in_play_pokemon((state.current_player + 1) % 2)
+                    .any(|(_, pokemon)| pokemon.is_damaged())
+        }
         AbilityMechanic::IncreaseDamageIfArceusInPlay { .. } => false,
         AbilityMechanic::DamageOpponentActiveIfArceusInPlay { .. } => {
             can_use_crobat_cunning_link(state, card)
