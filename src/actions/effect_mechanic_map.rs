@@ -392,6 +392,15 @@ pub static EFFECT_MECHANIC_MAP: LazyLock<HashMap<&'static str, Mechanic>> = Lazy
         },
     );
     map.insert(
+        "During your next turn, this Pokémon can't use Slashing Strike.",
+        Mechanic::DamageAndCardEffect {
+            opponent: false,
+            effect: CardEffect::CannotUseAttack("Slashing Strike".to_string()),
+            duration: 2,
+            coin_flip: false,
+        },
+    );
+    map.insert(
         "During your opponent's next turn, this Pokémon has no Weakness.",
         Mechanic::DamageAndCardEffect {
             opponent: false,
