@@ -65,3 +65,50 @@ fn test_togekiss_cheering_tailwind_does_not_stack_without_togekiss() {
         SNORLAX_HP - 40
     );
 }
+
+/// Hoopa - Devilish Hands: 6 random hits of 20 damage spread over the opponent's Pokémon.
+#[test]
+fn test_hoopa_devilish_hands_deals_six_hits_of_20() {
+    let mut game = get_test_game_with_board(
+        vec![PlayedCard::from_id(CardId::C2047Hoopa).with_energy(vec![
+            EnergyType::Psychic,
+            EnergyType::Psychic,
+            EnergyType::Psychic,
+        ])],
+        vec![
+            PlayedCard::from_id(CardId::A1211Snorlax),
+            PlayedCard::from_id(CardId::A1211Snorlax),
+        ],
+    );
+    attack(&mut game, CardId::C2047Hoopa);
+    game.play_until_stable();
+    let state = game.get_state_clone();
+    let total: u32 = (0..2)
+        .map(|idx| {
+            SNORLAX_HP
+                - state.in_play_pokemon[1][idx]
+                    .as_ref()
+                    .unwrap()
+                    .get_remaining_hp()
+        })
+        .sum();
+    assert_eq!(total, 120);
+}
+
+#[test]
+fn test_hoopa_devilish_hands_with_only_active_does_all_damage_to_it() {
+    let mut game = get_test_game_with_board(
+        vec![PlayedCard::from_id(CardId::C2047Hoopa).with_energy(vec![
+            EnergyType::Psychic,
+            EnergyType::Psychic,
+            EnergyType::Psychic,
+        ])],
+        vec![PlayedCard::from_id(CardId::A1211Snorlax)],
+    );
+    attack(&mut game, CardId::C2047Hoopa);
+    game.play_until_stable();
+    assert_eq!(
+        game.get_state_clone().get_active(1).get_remaining_hp(),
+        SNORLAX_HP - 120
+    );
+}
