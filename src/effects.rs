@@ -128,6 +128,11 @@ pub enum CardEffect {
 pub enum TurnEffect {
     NoSupportCards,
     NoItemCards,
+    /// `player` can't get any points (Machamp's Goal-Saving Chop). Only consulted while it is
+    /// `player`'s own turn, so it never blocks points the other player earns on their turn.
+    NoPoints {
+        player: usize,
+    },
     NoTrainerCards,
     NoEnergyFromZoneToActive,
     ReducedRetreatCost {
