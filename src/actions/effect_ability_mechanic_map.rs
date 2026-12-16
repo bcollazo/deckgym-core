@@ -107,6 +107,10 @@ pub static EFFECT_ABILITY_MECHANIC_MAP: LazyLock<HashMap<&'static str, AbilityMe
                 amount: 30,
             },
         );
+        map.insert(
+            "As long as this Pokémon is in play, attacks used by your Basic Pokémon do +30 damage to your opponent's Active Pokémon.",
+            AbilityMechanic::IncreaseDamageForBasicInPlay { amount: 30 },
+        );
         // map.insert("Basic Pokémon in play (both yours and your opponent's) have no Abilities.", todo_implementation);
         map.insert(
             "During Pokémon Checkup, if this Pokémon is in the Active Spot, do 10 damage to your opponent's Active Pokémon.",

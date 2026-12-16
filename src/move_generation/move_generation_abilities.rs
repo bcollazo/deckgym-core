@@ -122,6 +122,7 @@ fn can_use_ability_by_mechanic(
         AbilityMechanic::FlipMoreCoinsForNamedAttack { .. } => false,
         AbilityMechanic::IncreaseDamageForTypeInPlay { .. } => false,
         AbilityMechanic::IncreaseDamageForTwoTypesInPlay { .. } => false,
+        AbilityMechanic::IncreaseDamageForBasicInPlay { .. } => false,
         AbilityMechanic::StartTurnRandomPokemonToHand { .. } => false,
         AbilityMechanic::SearchRandomPokemonFromDeck => {
             !card.ability_used

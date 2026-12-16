@@ -176,6 +176,11 @@ pub enum AbilityMechanic {
         energy_type_b: EnergyType,
         amount: u32,
     },
+    /// Togekiss's Cheering Tailwind: attacks used by your Basic Pokémon do +`amount` damage to
+    /// your opponent's Active Pokémon.
+    IncreaseDamageForBasicInPlay {
+        amount: u32,
+    },
     StartTurnRandomPokemonToHand {
         energy_type: EnergyType,
     },

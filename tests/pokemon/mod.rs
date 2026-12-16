@@ -33,6 +33,7 @@ mod budew_prickly_powder_test;
 mod c1_grass_fire_test;
 mod c1_water_test;
 mod c2_water_test;
+mod c2_psychic_test;
 mod camerupt_eruption_test;
 mod carbink_glittering_gift_test;
 mod carefree_steps_queued_damage_test;
