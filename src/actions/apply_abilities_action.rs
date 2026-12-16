@@ -233,7 +233,7 @@ fn forecast_ability_by_mechanic(
         AbilityMechanic::ConfuseOpponentActive => confuse_opponent_active(),
         AbilityMechanic::BurnOpponentActive => burn_opponent_active(),
         AbilityMechanic::PutRentalCardInHand { card_id } => put_rental_card_in_hand(*card_id),
-        AbilityMechanic::DrawCardIfActive { amount } => draw_card_if_active(*amount),
+        AbilityMechanic::DrawCard { amount, .. } => draw_cards(*amount),
         AbilityMechanic::RandomStatusConditionToOpponentActive { options } => {
             random_status_condition_to_opponent_active(state, action.actor, options)
         }
@@ -688,8 +688,8 @@ fn poison_opponent_active() -> Outcomes {
     })
 }
 
-/// Team Rocket's Slowking ex's Evil Inspiration: draw `amount` cards.
-fn draw_card_if_active(amount: u32) -> Outcomes {
+/// Pidgeot's Mach Draw / Team Rocket's Slowking ex's Evil Inspiration: draw `amount` cards.
+fn draw_cards(amount: u32) -> Outcomes {
     Outcomes::single_fn(move |_rng, state, action| {
         for _ in 0..amount {
             state.maybe_draw_card(action.actor);

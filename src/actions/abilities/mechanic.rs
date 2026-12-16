@@ -234,11 +234,13 @@ pub enum AbilityMechanic {
     PutRentalCardInHand {
         card_id: CardId,
     },
-    /// Team Rocket's Slowking ex's Evil Inspiration: "Once during your turn, if this Pokémon is
-    /// in the Active Spot, you may draw a card." Unlike `EndTurnDrawCardIfActive`, this is an
+    /// Pidgeot's Mach Draw: "Once during your turn, you may use this Ability. Draw a card."
+    /// `require_active` demands that the ability's holder itself be in the Active Spot (Team
+    /// Rocket's Slowking ex's Evil Inspiration). Unlike `EndTurnDrawCardIfActive`, this is an
     /// actively-used ability (offered any time during the turn, not just at its end).
-    DrawCardIfActive {
+    DrawCard {
         amount: u32,
+        require_active: bool,
     },
     /// Dustox's Variety Powder: 1 Special Condition is chosen at random from `options` and
     /// inflicted on the opponent's Active Pokémon. Conditions already affecting that Pokémon are
