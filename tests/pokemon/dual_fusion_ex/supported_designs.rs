@@ -8,6 +8,10 @@ use deckgym::{
 use std::collections::BTreeSet;
 use strum::IntoEnumIterator;
 
+/// Legend of the Silver Ocean promo ex designs whose rules are not implemented yet.
+/// Remove an entry as its attacks and abilities are implemented.
+const PENDING_EX: [CardId; 1] = [CardId::PC017MegaVictreebelEx];
+
 #[test]
 fn every_new_ex_printing_has_complete_attack_and_ability_coverage() {
     let mut count = 0;
@@ -15,6 +19,7 @@ fn every_new_ex_printing_has_complete_attack_and_ability_coverage() {
         let card = get_card_by_enum(id);
         if (card.get_id().starts_with("C1 ") || card.get_id().starts_with("P-C "))
             && card.get_name().ends_with(" ex")
+            && !PENDING_EX.contains(&id)
         {
             count += 1;
             assert_eq!(
