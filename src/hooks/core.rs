@@ -19,6 +19,7 @@ use crate::{
     stadiums::{
         get_arena_of_antiquity_damage_bonus, get_training_area_damage_bonus,
         is_bounded_field_active, is_hiking_trail_active, is_soothing_shore_active,
+        is_sunken_temple_active,
     },
     tools::has_tool,
     State,
@@ -1561,6 +1562,13 @@ pub(crate) fn modify_damage(
         && has_tool(receiving_pokemon, CardId::B2147ProtectivePoncho)
     {
         debug!("Protective Poncho: Preventing all damage to benched Pokémon");
+        return 0;
+    }
+
+    // Sunken Temple: prevent all damage to Benched Pokémon of either player, but only "by the
+    // opponent's attacks and Abilities" (the damage source belongs to the other player).
+    if target_idx != 0 && attacking_player != target_player && is_sunken_temple_active(state) {
+        debug!("Sunken Temple: Preventing all damage to benched Pokémon");
         return 0;
     }
 

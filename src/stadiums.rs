@@ -58,6 +58,8 @@ static ARCADE_EFFECT: LazyLock<String> =
     LazyLock::new(|| stadium_effect_text_from_card_id(CardId::B4a072Arcade));
 static ABANDONED_STATION_EFFECT: LazyLock<String> =
     LazyLock::new(|| stadium_effect_text_from_card_id(CardId::C1131AbandonedStation));
+static SUNKEN_TEMPLE_EFFECT: LazyLock<String> =
+    LazyLock::new(|| stadium_effect_text_from_card_id(CardId::C2088SunkenTemple));
 
 pub fn is_stadium_effect_implemented(trainer_card: &TrainerCard) -> bool {
     ensure_stadium_trainer(trainer_card);
@@ -78,7 +80,14 @@ pub fn is_stadium_effect_implemented(trainer_card: &TrainerCard) -> bool {
             || e == RAINBOW_CAVE_EFFECT.as_str()
             || e == ARCADE_EFFECT.as_str()
             || e == ABANDONED_STATION_EFFECT.as_str()
+            || e == SUNKEN_TEMPLE_EFFECT.as_str()
     )
+}
+
+/// Sunken Temple: "Prevent all damage done to Benched Pokémon (both yours and your opponent's) by
+/// the opponent's attacks and Abilities."
+pub fn is_sunken_temple_active(state: &State) -> bool {
+    has_stadium(state, CardId::C2088SunkenTemple)
 }
 
 pub fn is_hiking_trail_active(state: &State) -> bool {

@@ -83,7 +83,6 @@ fn trainer_coverage_has_only_the_documented_pending_designs() {
         CardId::C2085Canari,
         CardId::C2086Grimsley,
         CardId::C2087YoungExpeditioner,
-        CardId::C2088SunkenTemple,
         CardId::PC023Alder,
     ];
     pending.sort_by_key(|id| format!("{id:?}"));
