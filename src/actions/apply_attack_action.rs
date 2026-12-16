@@ -763,6 +763,10 @@ fn forecast_effect_attack_by_mechanic(
             *energy_type,
             *damage_per_energy,
         ),
+        Mechanic::DamagePerSpecificEnergy {
+            energy_type,
+            damage_per_energy,
+        } => extra_damage_per_specific_energy(state, 0, *energy_type, *damage_per_energy),
         Mechanic::ExtraDamagePerSpecificEnergyAllYours {
             energy_type,
             damage_per_energy,

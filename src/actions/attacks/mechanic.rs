@@ -611,6 +611,11 @@ pub enum Mechanic {
         energy_type: EnergyType,
         damage_per_energy: u32,
     },
+    /// Damage is `damage_per_energy` for each matching Energy on this Pokémon; ignores the fixed damage.
+    DamagePerSpecificEnergy {
+        energy_type: EnergyType,
+        damage_per_energy: u32,
+    },
     ExtraDamagePerSpecificEnergyAllYours {
         energy_type: EnergyType,
         damage_per_energy: u32,
