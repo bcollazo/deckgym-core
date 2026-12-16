@@ -68,6 +68,7 @@ pub fn forecast_trainer_action(
                 card.is_basic() && card.is_type(EnergyType::Lightning)
             })
         }
+        CardId::PC023Alder => Outcomes::single_fn(alder_effect),
         CardId::C2086Grimsley => grimsley_outcomes(),
         CardId::C2087YoungExpeditioner => Outcomes::single_fn(young_expeditioner_effect),
         CardId::C1129PokeMartGuy => {
@@ -325,6 +326,18 @@ fn blue_effect(_: &mut StdRng, state: &mut State, action: &Action) {
             player: action.actor,
         },
         1,
+    );
+}
+
+/// Alder: "During this turn, attacks used by your Bouffalant and Volcarona cost 2 less [C]
+/// Energy."
+fn alder_effect(_: &mut StdRng, state: &mut State, _: &Action) {
+    state.add_turn_effect(
+        TurnEffect::ReducedAttackCostForSpecificPokemon {
+            amount: 2,
+            pokemon_names: vec!["Bouffalant".to_string(), "Volcarona".to_string()],
+        },
+        0,
     );
 }
 

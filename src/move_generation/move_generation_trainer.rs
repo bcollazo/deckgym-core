@@ -91,6 +91,7 @@ pub fn trainer_move_generation_implementation(
     match trainer_id {
         CardId::C1130RisingStar => can_play_rising_star(state, trainer_card),
         CardId::C2085Canari => can_play_trainer(state, trainer_card),
+        CardId::PC023Alder => can_play_trainer(state, trainer_card),
         CardId::C2086Grimsley => can_play_trainer(state, trainer_card),
         CardId::C2087YoungExpeditioner => can_play_trainer(state, trainer_card),
         CardId::C1129PokeMartGuy => can_play_trainer(state, trainer_card),

@@ -50,9 +50,7 @@ mod grimsley;
 
 mod young_expeditioner;
 
-/// Legend of the Silver Ocean Supporter printings whose rules are not implemented yet.
-/// Remove entries as each design is implemented.
-const PENDING_SUPPORTERS: [CardId; 1] = [CardId::PC023Alder];
+mod alder;
 
 #[test]
 fn every_supporter_printing_is_implemented_including_all_twelve_new_printings() {
@@ -62,7 +60,7 @@ fn every_supporter_printing_is_implemented_including_all_twelve_new_printings() 
     let mut new_printings = 0;
     for id in CardId::iter() {
         if let Card::Trainer(t) = get_card_by_enum(id) {
-            if t.trainer_card_type == TrainerType::Supporter && !PENDING_SUPPORTERS.contains(&id) {
+            if t.trainer_card_type == TrainerType::Supporter {
                 assert_eq!(
                     get_implementation_status(id),
                     ImplementationStatus::Complete,
