@@ -843,6 +843,21 @@ pub(crate) fn handle_damage_only(
             _ => {}
         }
 
+        // Giant Bomb: "If the Pokémon this card is attached to is in the Active Spot and takes 120
+        // or more damage from an attack from your opponent's Pokémon, do 80 damage to the
+        // Attacking Pokémon."
+        if attacking_player != target_player
+            && damage >= 120
+            && state.in_play_pokemon[target_player][0]
+                .as_ref()
+                .is_some_and(|defender| has_tool(defender, CardId::C2084GiantBomb))
+        {
+            if let Some(attacking_pokemon) = state.in_play_pokemon[attacking_player][0].as_mut() {
+                debug!("Giant Bomb: dealing 80 damage to the Attacking Pokemon");
+                attacking_pokemon.apply_damage(80);
+            }
+        }
+
         if should_poison {
             state.apply_status_condition(attacking_player, 0, StatusCondition::Poisoned);
             debug!("Poison Barb: Poisoned the attacking Pokemon");
