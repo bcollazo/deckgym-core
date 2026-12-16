@@ -1334,6 +1334,11 @@ fn get_turn_effect_damage_reduction(
             {
                 Some(*amount)
             }
+            TurnEffect::ReducedDamageForBasicPokemon { amount, player }
+                if *player == target_player && target_pokemon.card.is_basic() =>
+            {
+                Some(*amount)
+            }
             _ => None,
         })
         .sum::<u32>()

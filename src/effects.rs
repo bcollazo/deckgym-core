@@ -167,6 +167,12 @@ pub enum TurnEffect {
         amount: u32,
         player: usize,
     },
+    /// All of `player`'s Basic Pokémon take `amount` less damage from attacks from the
+    /// opponent's Pokémon (Young Expeditioner). Covers Benched Pokémon too.
+    ReducedDamageForBasicPokemon {
+        amount: u32,
+        player: usize,
+    },
     /// If one of `player`'s Pokémon named in `pokemon_names` would be Knocked Out by damage from
     /// an attack, it is not Knocked Out and its remaining HP becomes `remaining_hp` (e.g. Hala,
     /// protecting Hariyama and Crabominable). The deterministic, turn-scoped counterpart of

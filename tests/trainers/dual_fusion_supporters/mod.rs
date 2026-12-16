@@ -48,13 +48,11 @@ mod canari;
 
 mod grimsley;
 
+mod young_expeditioner;
+
 /// Legend of the Silver Ocean Supporter printings whose rules are not implemented yet.
 /// Remove entries as each design is implemented.
-const PENDING_SUPPORTERS: [CardId; 3] = [
-    CardId::C2087YoungExpeditioner,
-    CardId::C2108YoungExpeditioner,
-    CardId::PC023Alder,
-];
+const PENDING_SUPPORTERS: [CardId; 1] = [CardId::PC023Alder];
 
 #[test]
 fn every_supporter_printing_is_implemented_including_all_twelve_new_printings() {
