@@ -271,3 +271,30 @@ fn test_mesprit_supreme_blast_discards_all_energy_when_usable() {
     );
     assert!(state.get_active(0).attached_energy.is_empty());
 }
+
+/// Mega Victreebel ex - Noxious Acid: 80 damage, and the Poison it inflicts deals 30 at Checkup.
+#[test]
+fn test_mega_victreebel_ex_noxious_acid_poison_deals_thirty_at_checkup() {
+    let mut game = get_test_game_with_board(
+        vec![PlayedCard::from_id(CardId::PC017MegaVictreebelEx)
+            .with_energy(vec![EnergyType::Grass, EnergyType::Grass])],
+        vec![PlayedCard::from_id(CardId::A1211Snorlax)],
+    );
+
+    game.apply_action(&Action {
+        actor: 0,
+        action: attack_action(CardId::PC017MegaVictreebelEx, 0),
+        is_stack: false,
+    });
+    let state = game.get_state_clone();
+    assert!(state.get_active(1).is_poisoned());
+    assert_eq!(state.get_active(1).get_remaining_hp(), 70);
+
+    game.apply_action(&Action {
+        actor: 0,
+        action: SimpleAction::EndTurn,
+        is_stack: false,
+    });
+
+    assert_eq!(game.get_state_clone().get_active(1).get_remaining_hp(), 40);
+}
