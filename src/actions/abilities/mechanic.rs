@@ -27,6 +27,11 @@ pub enum AbilityMechanic {
     DamageOneOpponentPokemon {
         amount: u32,
     },
+    /// Venomoth - Stinging Scales: once during your turn, do `amount` damage to each of your
+    /// opponent's Pokémon that has damage on it.
+    DamageEachDamagedOpponentPokemon {
+        amount: u32,
+    },
     IncreaseDamageIfArceusInPlay {
         amount: u32,
     },

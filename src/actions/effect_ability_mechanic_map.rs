@@ -374,6 +374,10 @@ pub static EFFECT_ABILITY_MECHANIC_MAP: LazyLock<HashMap<&'static str, AbilityMe
             AbilityMechanic::DiscardTopCardOpponentDeck,
         );
         map.insert(
+            "Once during your turn, you may use this Ability. Do 10 damage to each of your opponent's Pokémon that has damage on it.",
+            AbilityMechanic::DamageEachDamagedOpponentPokemon { amount: 10 },
+        );
+        map.insert(
             "Once during your turn, you may do 20 damage to 1 of your opponent's Pokémon.",
             AbilityMechanic::DamageOneOpponentPokemon { amount: 20 },
         );

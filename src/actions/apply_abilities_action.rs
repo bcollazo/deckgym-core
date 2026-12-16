@@ -64,6 +64,9 @@ fn forecast_ability_by_mechanic(
             heal_one_your_pokemon_ex_and_discard_random_energy(*amount)
         }
         AbilityMechanic::DamageOneOpponentPokemon { amount } => damage_one_opponent(*amount),
+        AbilityMechanic::DamageEachDamagedOpponentPokemon { amount } => {
+            damage_each_damaged_opponent(*amount)
+        }
         AbilityMechanic::IncreaseDamageIfArceusInPlay { .. } => {
             panic!("IncreaseDamageIfArceusInPlay is a passive ability")
         }
@@ -519,6 +522,32 @@ fn damage_one_opponent(amount: u32) -> Outcomes {
         state
             .move_generation_stack
             .push((action.actor, possible_moves));
+    })
+}
+
+fn damage_each_damaged_opponent(amount: u32) -> Outcomes {
+    Outcomes::single_fn(move |_rng, state, action| {
+        let SimpleAction::UseAbility {
+            in_play_idx: attacking_idx,
+        } = action.action
+        else {
+            panic!("Ability should be triggered by UseAbility action");
+        };
+
+        let opponent = (action.actor + 1) % 2;
+        let targets = state
+            .enumerate_in_play_pokemon(opponent)
+            .filter(|(_, pokemon)| pokemon.is_damaged())
+            .map(|(in_play_idx, _)| (amount, opponent, in_play_idx))
+            .collect::<Vec<_>>();
+        state.move_generation_stack.push((
+            action.actor,
+            vec![SimpleAction::ApplyDamage {
+                attacking_ref: (action.actor, attacking_idx),
+                targets,
+                is_from_active_attack: false,
+            }],
+        ));
     })
 }
 
