@@ -115,6 +115,7 @@ pub fn forecast_trainer_action(
         CardId::A3b066EeveeBag => Outcomes::single_fn(eevee_bag_effect),
         CardId::B1217FlamePatch => Outcomes::single_fn(flame_patch_effect),
         CardId::A2153Volkner => Outcomes::single_fn(volkner_effect),
+        CardId::C2083SilverFeather => Outcomes::single_fn(silver_feather_effect),
         CardId::B1225Copycat => Outcomes::single_fn(copycat_effect),
         CardId::A2b069Iono => Outcomes::single_fn(iono_effect),
         CardId::B1221Marlon => Outcomes::single_fn(marlon_effect),
@@ -1740,6 +1741,23 @@ fn volkner_effect(_: &mut StdRng, state: &mut State, action: &Action) {
             .move_generation_stack
             .push((player, possible_attachments));
     }
+}
+
+/// Silver Feather: "Attach 2 [W] Energy from your discard pile to your Active Lugia ex."
+fn silver_feather_effect(_: &mut StdRng, state: &mut State, action: &Action) {
+    let player = action.actor;
+    let is_lugia_ex = state
+        .maybe_get_active(player)
+        .is_some_and(|active| active.get_name() == "Lugia ex");
+    if !is_lugia_ex {
+        return;
+    }
+    let available = state.discard_energies[player]
+        .iter()
+        .filter(|e| **e == EnergyType::Water)
+        .count();
+    let energies = vec![EnergyType::Water; cmp::min(2, available)];
+    state.attach_energy_from_discard(player, 0, &energies);
 }
 
 fn lyra_effect(_: &mut StdRng, state: &mut State, action: &Action) {

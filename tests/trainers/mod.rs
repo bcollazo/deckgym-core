@@ -34,6 +34,7 @@ mod protection_trainers_test;
 mod psychic_test;
 mod puppy_loving_girl_test;
 mod rare_candy_test;
+mod silver_feather_test;
 mod skyla_test;
 mod team_rockets_boss_test;
 mod team_rockets_goozooka_test;
