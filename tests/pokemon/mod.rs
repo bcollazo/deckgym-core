@@ -4,6 +4,7 @@ mod alcremie_test;
 mod alolan_marowak_test;
 mod alolan_muk_ex_chemical_panic_test;
 mod alolan_muk_power_of_alchemy_test;
+mod alolan_raichu_zip_zap_surfing_test;
 mod alolan_sandslash_spike_armor_test;
 mod alomomola_hooh_test;
 mod altaria_dragon_arcana_test;

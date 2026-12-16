@@ -1340,6 +1340,12 @@ pub static EFFECT_MECHANIC_MAP: LazyLock<HashMap<&'static str, Mechanic>> = Lazy
         Mechanic::ReducedDamageIfSelfDamaged { reduction: 100 },
     );
     map.insert(
+        "During this turn, if this Pokémon moved from your Bench to the Active Spot, your opponent's Active Pokémon is now Paralyzed.",
+        Mechanic::DamageAndStatusIfMovedFromBench {
+            condition: StatusCondition::Paralyzed,
+        },
+    );
+    map.insert(
         "If this Pokémon moved from your Bench to the Active Spot this turn, this attack does 50 more damage.",
         Mechanic::ExtraDamageIfMovedFromBench { extra_damage: 50 },
     );

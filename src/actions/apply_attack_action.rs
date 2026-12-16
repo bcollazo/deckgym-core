@@ -834,6 +834,9 @@ fn forecast_effect_attack_by_mechanic(
         Mechanic::ExtraDamageIfMovedFromBench { extra_damage } => {
             extra_damage_if_moved_from_bench_attack(state, attack.fixed_damage, *extra_damage)
         }
+        Mechanic::DamageAndStatusIfMovedFromBench { condition } => {
+            damage_and_status_if_moved_from_bench_attack(state, attack.fixed_damage, *condition)
+        }
         Mechanic::ExtraDamageIfEvolvedThisTurn { extra_damage } => {
             extra_damage_if_evolved_this_turn_attack(state, attack.fixed_damage, *extra_damage)
         }
@@ -5221,6 +5224,24 @@ fn extra_damage_if_moved_from_bench_attack(
         base_damage
     };
     active_damage_doutcome(damage)
+}
+
+/// Alolan Raichu's Zip-Zap Surfing: always deals `damage`; inflicts `status` only if the attacker
+/// moved from the Bench to the Active Spot this turn.
+fn damage_and_status_if_moved_from_bench_attack(
+    state: &State,
+    damage: u32,
+    status: StatusCondition,
+) -> AttackOutcomes {
+    let moved = state.in_play_pokemon[state.current_player][0]
+        .as_ref()
+        .map(|p| p.moved_to_active_this_turn)
+        .unwrap_or(false);
+    if moved {
+        active_damage_effect_doutcome(damage, build_status_effect(status))
+    } else {
+        active_damage_doutcome(damage)
+    }
 }
 
 fn extra_damage_if_evolved_this_turn_attack(

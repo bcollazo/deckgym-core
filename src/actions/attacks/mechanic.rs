@@ -564,6 +564,11 @@ pub enum Mechanic {
     ExtraDamageIfMovedFromBench {
         extra_damage: u32,
     },
+    /// Alolan Raichu's Zip-Zap Surfing: if this Pokémon moved from the Bench to the Active Spot
+    /// this turn, the opponent's Active Pokémon is also affected by `condition`.
+    DamageAndStatusIfMovedFromBench {
+        condition: StatusCondition,
+    },
     ExtraDamageIfEvolvedThisTurn {
         extra_damage: u32,
     },
