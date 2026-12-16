@@ -117,6 +117,7 @@ mod kommo_o_clanging_scales_test;
 mod koraidon_urshifu_test;
 mod krookodile_a3a_poaching_fangs_test;
 mod kubfu_training_test;
+mod lanturn_aqua_spark_test;
 mod lanturn_ex_test;
 mod legacy_ability_logic_test;
 mod lucario_b3_test;
