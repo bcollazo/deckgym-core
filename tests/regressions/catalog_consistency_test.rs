@@ -27,7 +27,7 @@ fn new_release_has_all_printings_available_for_contributors() {
     let ids: Vec<_> = CardId::iter()
         .map(|id| get_card_by_enum(id).get_id())
         .collect();
-    for (prefix, count) in [("C1 ", 217), ("SP1 ", 30), ("P-C ", 13)] {
+    for (prefix, count) in [("C1 ", 217), ("C2 ", 132), ("SP1 ", 30), ("P-C ", 27)] {
         assert_eq!(
             ids.iter().filter(|id| id.starts_with(prefix)).count(),
             count,

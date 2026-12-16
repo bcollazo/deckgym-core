@@ -68,7 +68,7 @@ fn copycat_reprint_is_offered_and_draws_like_the_first_printing() {
 }
 
 /// Preserve coverage of every existing Trainer and its reprints while tracking the new
-/// Dual Fusion Trainer designs explicitly. Remove an entry as its rules are implemented;
+/// Legend of the Silver Ocean Trainer designs explicitly. Remove an entry as its rules are implemented;
 /// newly unsupported designs or regressions in older Trainers still fail this test.
 #[test]
 fn trainer_coverage_has_only_the_documented_pending_designs() {
@@ -79,7 +79,15 @@ fn trainer_coverage_has_only_the_documented_pending_designs() {
         .collect();
     missing.sort_by_key(|id| format!("{id:?}"));
     missing.dedup();
-    let mut pending: Vec<CardId> = vec![];
+    let mut pending: Vec<CardId> = vec![
+        CardId::C2083SilverFeather,
+        CardId::C2084GiantBomb,
+        CardId::C2085Canari,
+        CardId::C2086Grimsley,
+        CardId::C2087YoungExpeditioner,
+        CardId::C2088SunkenTemple,
+        CardId::PC023Alder,
+    ];
     pending.sort_by_key(|id| format!("{id:?}"));
     assert_eq!(
         missing, pending,

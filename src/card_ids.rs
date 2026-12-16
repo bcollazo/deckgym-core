@@ -4351,6 +4351,138 @@ pub enum CardId {
     C1215FuecocoEx,
     C1216Pawmot,
     C1217GiratinaEx,
+    C2001Oddish,
+    C2002Gloom,
+    C2003Bellossom,
+    C2004Venonat,
+    C2005Venomoth,
+    C2006Shuckle,
+    C2007Wimpod,
+    C2008Golisopod,
+    C2009Dhelmise,
+    C2010Larvesta,
+    C2011Volcarona,
+    C2012Fennekin,
+    C2013Braixen,
+    C2014MegaDelphoxEx,
+    C2015Sizzlipede,
+    C2016Centiskorch,
+    C2017Horsea,
+    C2018Seadra,
+    C2019Kingdra,
+    C2020Staryu,
+    C2021MegaStarmieEx,
+    C2022Lapras,
+    C2023Wailmer,
+    C2024Wailord,
+    C2025PiplupEx,
+    C2026Wishiwashi,
+    C2027Mareanie,
+    C2028ToxapEx,
+    C2029Pikachu,
+    C2030AlolanRaichu,
+    C2031Chinchou,
+    C2032Lanturn,
+    C2033Rotom,
+    C2034Tynamo,
+    C2035Eelektrik,
+    C2036MegaEelektrossEx,
+    C2037Stunfisk,
+    C2038Morpeko,
+    C2039Togepi,
+    C2040Togetic,
+    C2041Togekiss,
+    C2042Natu,
+    C2043Xatu,
+    C2044Sigilyph,
+    C2045Frillish,
+    C2046Jellicent,
+    C2047Hoopa,
+    C2048Sinistea,
+    C2049Polteageist,
+    C2050Machop,
+    C2051Machoke,
+    C2052Machamp,
+    C2053Barboach,
+    C2054Whiscash,
+    C2055Baltoy,
+    C2056Claydol,
+    C2057Relicanth,
+    C2058Sandygast,
+    C2059Palossand,
+    C2060Carvanha,
+    C2061Sharpedo,
+    C2062Purrloin,
+    C2063Liepard,
+    C2064Pawniard,
+    C2065Bisharp,
+    C2066Kingambit,
+    C2067Skrelp,
+    C2068Dragalge,
+    C2069GalarianMeowth,
+    C2070GalarianPerrserkerEx,
+    C2071Mawile,
+    C2072Jirachi,
+    C2073Dreepy,
+    C2074Drakloak,
+    C2075Dragapult,
+    C2076Pidgey,
+    C2077Pidgeotto,
+    C2078Pidgeot,
+    C2079LugiaEx,
+    C2080Oranguru,
+    C2081Shroodle,
+    C2082Grafaiai,
+    C2083SilverFeather,
+    C2084GiantBomb,
+    C2085Canari,
+    C2086Grimsley,
+    C2087YoungExpeditioner,
+    C2088SunkenTemple,
+    C2089Bellossom,
+    C2090Fennekin,
+    C2091Braixen,
+    C2092Wishiwashi,
+    C2093Togekiss,
+    C2094Polteageist,
+    C2095Machamp,
+    C2096Liepard,
+    C2097Dragapult,
+    C2098Shroodle,
+    C2099SilverFeather,
+    C2100MegaDelphoxEx,
+    C2101MegaStarmieEx,
+    C2102PiplupEx,
+    C2103MegaEelektrossEx,
+    C2104GalarianPerrserkerEx,
+    C2105LugiaEx,
+    C2106Canari,
+    C2107Grimsley,
+    C2108YoungExpeditioner,
+    C2109MegaDelphoxEx,
+    C2110MegaStarmieEx,
+    C2111PiplupEx,
+    C2112MegaEelektrossEx,
+    C2113GalarianPerrserkerEx,
+    C2114LugiaEx,
+    C2115AlolanRaichu,
+    C2116LugiaEx,
+    C2117Venonat,
+    C2118Venomoth,
+    C2119Wimpod,
+    C2120Golisopod,
+    C2121Kingdra,
+    C2122Wailmer,
+    C2123Tynamo,
+    C2124Eelektrik,
+    C2125Morpeko,
+    C2126Sigilyph,
+    C2127AlolanExeggutorEx,
+    C2128WailordEx,
+    C2129RotomEx,
+    C2130MegaEelektrossEx,
+    C2131PiplupEx,
+    C2132Jirachi,
     PA001Potion,
     PA002XSpeed,
     PA003HandScope,
@@ -4584,6 +4716,20 @@ pub enum CardId {
     PC011Alcremie,
     PC012Delibird,
     PC013MegaDragoniteEx,
+    PC014Venomoth,
+    PC015Bellsprout,
+    PC016Weepinbell,
+    PC017MegaVictreebelEx,
+    PC018Heracross,
+    PC019Volcarona,
+    PC020Fennekin,
+    PC021Bouffalant,
+    PC022Lechonk,
+    PC023Alder,
+    PC024Togepi,
+    PC025Mareep,
+    PC026Flaaffy,
+    PC027Ampharos,
 }
 
 static CARD_ID_MAP: LazyLock<HashMap<&'static str, CardId>> = LazyLock::new(|| {
@@ -4624,6 +4770,7 @@ static CARD_ID_MAP: LazyLock<HashMap<&'static str, CardId>> = LazyLock::new(|| {
     add_card_ids_chunk_33(&mut map);
     add_card_ids_chunk_34(&mut map);
     add_card_ids_chunk_35(&mut map);
+    add_card_ids_chunk_36(&mut map);
     map
 });
 
@@ -9071,17 +9218,152 @@ fn add_card_ids_chunk_33(map: &mut HashMap<&'static str, CardId>) {
     map.insert("C1 215", CardId::C1215FuecocoEx);
     map.insert("C1 216", CardId::C1216Pawmot);
     map.insert("C1 217", CardId::C1217GiratinaEx);
+    map.insert("C2 001", CardId::C2001Oddish);
+    map.insert("C2 002", CardId::C2002Gloom);
+    map.insert("C2 003", CardId::C2003Bellossom);
+    map.insert("C2 004", CardId::C2004Venonat);
+    map.insert("C2 005", CardId::C2005Venomoth);
+    map.insert("C2 006", CardId::C2006Shuckle);
+    map.insert("C2 007", CardId::C2007Wimpod);
+    map.insert("C2 008", CardId::C2008Golisopod);
+}
+
+fn add_card_ids_chunk_34(map: &mut HashMap<&'static str, CardId>) {
+    map.insert("C2 009", CardId::C2009Dhelmise);
+    map.insert("C2 010", CardId::C2010Larvesta);
+    map.insert("C2 011", CardId::C2011Volcarona);
+    map.insert("C2 012", CardId::C2012Fennekin);
+    map.insert("C2 013", CardId::C2013Braixen);
+    map.insert("C2 014", CardId::C2014MegaDelphoxEx);
+    map.insert("C2 015", CardId::C2015Sizzlipede);
+    map.insert("C2 016", CardId::C2016Centiskorch);
+    map.insert("C2 017", CardId::C2017Horsea);
+    map.insert("C2 018", CardId::C2018Seadra);
+    map.insert("C2 019", CardId::C2019Kingdra);
+    map.insert("C2 020", CardId::C2020Staryu);
+    map.insert("C2 021", CardId::C2021MegaStarmieEx);
+    map.insert("C2 022", CardId::C2022Lapras);
+    map.insert("C2 023", CardId::C2023Wailmer);
+    map.insert("C2 024", CardId::C2024Wailord);
+    map.insert("C2 025", CardId::C2025PiplupEx);
+    map.insert("C2 026", CardId::C2026Wishiwashi);
+    map.insert("C2 027", CardId::C2027Mareanie);
+    map.insert("C2 028", CardId::C2028ToxapEx);
+    map.insert("C2 029", CardId::C2029Pikachu);
+    map.insert("C2 030", CardId::C2030AlolanRaichu);
+    map.insert("C2 031", CardId::C2031Chinchou);
+    map.insert("C2 032", CardId::C2032Lanturn);
+    map.insert("C2 033", CardId::C2033Rotom);
+    map.insert("C2 034", CardId::C2034Tynamo);
+    map.insert("C2 035", CardId::C2035Eelektrik);
+    map.insert("C2 036", CardId::C2036MegaEelektrossEx);
+    map.insert("C2 037", CardId::C2037Stunfisk);
+    map.insert("C2 038", CardId::C2038Morpeko);
+    map.insert("C2 039", CardId::C2039Togepi);
+    map.insert("C2 040", CardId::C2040Togetic);
+    map.insert("C2 041", CardId::C2041Togekiss);
+    map.insert("C2 042", CardId::C2042Natu);
+    map.insert("C2 043", CardId::C2043Xatu);
+    map.insert("C2 044", CardId::C2044Sigilyph);
+    map.insert("C2 045", CardId::C2045Frillish);
+    map.insert("C2 046", CardId::C2046Jellicent);
+    map.insert("C2 047", CardId::C2047Hoopa);
+    map.insert("C2 048", CardId::C2048Sinistea);
+    map.insert("C2 049", CardId::C2049Polteageist);
+    map.insert("C2 050", CardId::C2050Machop);
+    map.insert("C2 051", CardId::C2051Machoke);
+    map.insert("C2 052", CardId::C2052Machamp);
+    map.insert("C2 053", CardId::C2053Barboach);
+    map.insert("C2 054", CardId::C2054Whiscash);
+    map.insert("C2 055", CardId::C2055Baltoy);
+    map.insert("C2 056", CardId::C2056Claydol);
+    map.insert("C2 057", CardId::C2057Relicanth);
+    map.insert("C2 058", CardId::C2058Sandygast);
+    map.insert("C2 059", CardId::C2059Palossand);
+    map.insert("C2 060", CardId::C2060Carvanha);
+    map.insert("C2 061", CardId::C2061Sharpedo);
+    map.insert("C2 062", CardId::C2062Purrloin);
+    map.insert("C2 063", CardId::C2063Liepard);
+    map.insert("C2 064", CardId::C2064Pawniard);
+    map.insert("C2 065", CardId::C2065Bisharp);
+    map.insert("C2 066", CardId::C2066Kingambit);
+    map.insert("C2 067", CardId::C2067Skrelp);
+    map.insert("C2 068", CardId::C2068Dragalge);
+    map.insert("C2 069", CardId::C2069GalarianMeowth);
+    map.insert("C2 070", CardId::C2070GalarianPerrserkerEx);
+    map.insert("C2 071", CardId::C2071Mawile);
+    map.insert("C2 072", CardId::C2072Jirachi);
+    map.insert("C2 073", CardId::C2073Dreepy);
+    map.insert("C2 074", CardId::C2074Drakloak);
+    map.insert("C2 075", CardId::C2075Dragapult);
+    map.insert("C2 076", CardId::C2076Pidgey);
+    map.insert("C2 077", CardId::C2077Pidgeotto);
+    map.insert("C2 078", CardId::C2078Pidgeot);
+    map.insert("C2 079", CardId::C2079LugiaEx);
+    map.insert("C2 080", CardId::C2080Oranguru);
+    map.insert("C2 081", CardId::C2081Shroodle);
+    map.insert("C2 082", CardId::C2082Grafaiai);
+    map.insert("C2 083", CardId::C2083SilverFeather);
+    map.insert("C2 084", CardId::C2084GiantBomb);
+    map.insert("C2 085", CardId::C2085Canari);
+    map.insert("C2 086", CardId::C2086Grimsley);
+    map.insert("C2 087", CardId::C2087YoungExpeditioner);
+    map.insert("C2 088", CardId::C2088SunkenTemple);
+    map.insert("C2 089", CardId::C2089Bellossom);
+    map.insert("C2 090", CardId::C2090Fennekin);
+    map.insert("C2 091", CardId::C2091Braixen);
+    map.insert("C2 092", CardId::C2092Wishiwashi);
+    map.insert("C2 093", CardId::C2093Togekiss);
+    map.insert("C2 094", CardId::C2094Polteageist);
+    map.insert("C2 095", CardId::C2095Machamp);
+    map.insert("C2 096", CardId::C2096Liepard);
+    map.insert("C2 097", CardId::C2097Dragapult);
+    map.insert("C2 098", CardId::C2098Shroodle);
+    map.insert("C2 099", CardId::C2099SilverFeather);
+    map.insert("C2 100", CardId::C2100MegaDelphoxEx);
+    map.insert("C2 101", CardId::C2101MegaStarmieEx);
+    map.insert("C2 102", CardId::C2102PiplupEx);
+    map.insert("C2 103", CardId::C2103MegaEelektrossEx);
+    map.insert("C2 104", CardId::C2104GalarianPerrserkerEx);
+    map.insert("C2 105", CardId::C2105LugiaEx);
+    map.insert("C2 106", CardId::C2106Canari);
+    map.insert("C2 107", CardId::C2107Grimsley);
+    map.insert("C2 108", CardId::C2108YoungExpeditioner);
+    map.insert("C2 109", CardId::C2109MegaDelphoxEx);
+    map.insert("C2 110", CardId::C2110MegaStarmieEx);
+    map.insert("C2 111", CardId::C2111PiplupEx);
+    map.insert("C2 112", CardId::C2112MegaEelektrossEx);
+    map.insert("C2 113", CardId::C2113GalarianPerrserkerEx);
+    map.insert("C2 114", CardId::C2114LugiaEx);
+    map.insert("C2 115", CardId::C2115AlolanRaichu);
+    map.insert("C2 116", CardId::C2116LugiaEx);
+    map.insert("C2 117", CardId::C2117Venonat);
+    map.insert("C2 118", CardId::C2118Venomoth);
+    map.insert("C2 119", CardId::C2119Wimpod);
+    map.insert("C2 120", CardId::C2120Golisopod);
+    map.insert("C2 121", CardId::C2121Kingdra);
+    map.insert("C2 122", CardId::C2122Wailmer);
+    map.insert("C2 123", CardId::C2123Tynamo);
+    map.insert("C2 124", CardId::C2124Eelektrik);
+    map.insert("C2 125", CardId::C2125Morpeko);
+    map.insert("C2 126", CardId::C2126Sigilyph);
+    map.insert("C2 127", CardId::C2127AlolanExeggutorEx);
+    map.insert("C2 128", CardId::C2128WailordEx);
+    map.insert("C2 129", CardId::C2129RotomEx);
+    map.insert("C2 130", CardId::C2130MegaEelektrossEx);
+    map.insert("C2 131", CardId::C2131PiplupEx);
+    map.insert("C2 132", CardId::C2132Jirachi);
     map.insert("P-A 001", CardId::PA001Potion);
     map.insert("P-A 002", CardId::PA002XSpeed);
     map.insert("P-A 003", CardId::PA003HandScope);
     map.insert("P-A 004", CardId::PA004PokedEx);
+}
+
+fn add_card_ids_chunk_35(map: &mut HashMap<&'static str, CardId>) {
     map.insert("P-A 005", CardId::PA005PokeBall);
     map.insert("P-A 006", CardId::PA006RedCard);
     map.insert("P-A 007", CardId::PA007ProfessorsResearch);
     map.insert("P-A 008", CardId::PA008PokedEx);
-}
-
-fn add_card_ids_chunk_34(map: &mut HashMap<&'static str, CardId>) {
     map.insert("P-A 009", CardId::PA009Pikachu);
     map.insert("P-A 010", CardId::PA010Mewtwo);
     map.insert("P-A 011", CardId::PA011Chansey);
@@ -9206,13 +9488,13 @@ fn add_card_ids_chunk_34(map: &mut HashMap<&'static str, CardId>) {
     map.insert("P-B 013", CardId::PB013Arcanine);
     map.insert("P-B 014", CardId::PB014Magikarp);
     map.insert("P-B 015", CardId::PB015Mareep);
+}
+
+fn add_card_ids_chunk_36(map: &mut HashMap<&'static str, CardId>) {
     map.insert("P-B 016", CardId::PB016Krookodile);
     map.insert("P-B 017", CardId::PB017Swablu);
     map.insert("P-B 018", CardId::PB018Heliolisk);
     map.insert("P-B 019", CardId::PB019Buneary);
-}
-
-fn add_card_ids_chunk_35(map: &mut HashMap<&'static str, CardId>) {
     map.insert("P-B 020", CardId::PB020Charmeleon);
     map.insert("P-B 021", CardId::PB021Onix);
     map.insert("P-B 022", CardId::PB022Hawlucha);
@@ -9310,6 +9592,20 @@ fn add_card_ids_chunk_35(map: &mut HashMap<&'static str, CardId>) {
     map.insert("P-C 011", CardId::PC011Alcremie);
     map.insert("P-C 012", CardId::PC012Delibird);
     map.insert("P-C 013", CardId::PC013MegaDragoniteEx);
+    map.insert("P-C 014", CardId::PC014Venomoth);
+    map.insert("P-C 015", CardId::PC015Bellsprout);
+    map.insert("P-C 016", CardId::PC016Weepinbell);
+    map.insert("P-C 017", CardId::PC017MegaVictreebelEx);
+    map.insert("P-C 018", CardId::PC018Heracross);
+    map.insert("P-C 019", CardId::PC019Volcarona);
+    map.insert("P-C 020", CardId::PC020Fennekin);
+    map.insert("P-C 021", CardId::PC021Bouffalant);
+    map.insert("P-C 022", CardId::PC022Lechonk);
+    map.insert("P-C 023", CardId::PC023Alder);
+    map.insert("P-C 024", CardId::PC024Togepi);
+    map.insert("P-C 025", CardId::PC025Mareep);
+    map.insert("P-C 026", CardId::PC026Flaaffy);
+    map.insert("P-C 027", CardId::PC027Ampharos);
 }
 
 impl CardId {
