@@ -8,3 +8,4 @@ mod kids_room_test;
 mod rainbow_cave_test;
 mod soothing_shore_test;
 mod stadium_test;
+mod sunken_temple_test;
