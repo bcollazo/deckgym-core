@@ -130,6 +130,7 @@ mod marshadow_revenge_test;
 mod maushold_b2a_test;
 mod maushold_family_beatdown_test;
 mod mega_camerupt_ex_test;
+mod mega_delphox_ex_mystic_flare_test;
 mod mega_diancie_ex_test;
 mod mega_houndoom_ex_test;
 mod mega_kangaskhan_double_punching_family_test;

@@ -2461,6 +2461,14 @@ pub static EFFECT_MECHANIC_MAP: LazyLock<HashMap<&'static str, Mechanic>> = Lazy
             target_opponent: true,
         },
     );
+    // Mega Delphox ex - Mystic Flare
+    map.insert(
+        "Your opponent's Active Pokémon is now Burned and Confused.",
+        Mechanic::InflictStatusConditions {
+            conditions: vec![StatusCondition::Burned, StatusCondition::Confused],
+            target_opponent: true,
+        },
+    );
     map.insert(
         "Your opponent's Active Pokémon is now Poisoned and Asleep.",
         Mechanic::InflictStatusConditions {
