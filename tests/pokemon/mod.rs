@@ -247,5 +247,5 @@ mod dual_fusion_ex;
 
 mod c1_abilities;
 mod c1_attacks;
-mod venomoth_stinging_scales_test;
 mod c2_fighting_test;
+mod venomoth_stinging_scales_test;
