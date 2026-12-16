@@ -90,6 +90,7 @@ pub fn trainer_move_generation_implementation(
     let trainer_id = canonical_trainer_id(trainer_card)?;
     match trainer_id {
         CardId::C1130RisingStar => can_play_rising_star(state, trainer_card),
+        CardId::C2085Canari => can_play_trainer(state, trainer_card),
         CardId::C1129PokeMartGuy => can_play_trainer(state, trainer_card),
         CardId::C1128Rika => can_play_rika(state, trainer_card),
         CardId::C1127SerenasChoice => can_play_trainer(state, trainer_card),

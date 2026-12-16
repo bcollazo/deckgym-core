@@ -62,6 +62,12 @@ pub fn forecast_trainer_action(
         canonical_trainer_id(trainer_card).expect("Trainer effect should be in the database");
     match trainer_id {
         CardId::C1130RisingStar => Outcomes::single_fn(skyla_effect),
+        // Canari: "Put 2 random Basic [L] Pokémon from your deck into your hand."
+        CardId::C2085Canari => {
+            card_search_outcomes_with_filter_multiple(acting_player, state, 2, |card| {
+                card.is_basic() && card.is_type(EnergyType::Lightning)
+            })
+        }
         CardId::C1129PokeMartGuy => {
             card_search_outcomes_with_filter_multiple(acting_player, state, 2, |card| {
                 ["Super Potion", "Max Repel", "Full Heal"].contains(&card.get_name().as_str())
