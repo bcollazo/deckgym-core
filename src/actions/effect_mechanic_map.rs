@@ -582,6 +582,10 @@ pub static EFFECT_MECHANIC_MAP: LazyLock<HashMap<&'static str, Mechanic>> = Lazy
         },
     );
     map.insert(
+        "During your opponent's next turn, they can't get any points.",
+        Mechanic::DamageAndOpponentCantGetPointsNextTurn,
+    );
+    map.insert(
         "During your opponent's next turn, they can't play any Item cards from their hand.",
         Mechanic::DamageAndTurnEffect {
             effect: TurnEffect::NoItemCards,

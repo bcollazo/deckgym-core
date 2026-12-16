@@ -172,6 +172,9 @@ pub enum Mechanic {
         num_coins: usize,
     },
     DiscardOpponentActiveToolsBeforeDamage,
+    /// Machamp's Goal-Saving Chop: damage, then during the opponent's next turn they can't get
+    /// any points (from Knock Outs).
+    DamageAndOpponentCantGetPointsNextTurn,
     ExtraDamageIfEx {
         extra_damage: u32,
     },

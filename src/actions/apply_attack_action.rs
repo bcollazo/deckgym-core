@@ -415,6 +415,9 @@ fn forecast_effect_attack_by_mechanic(
         Mechanic::CoinFlipsDiscardEnergyFromOpponentActive { num_coins } => {
             coin_flips_discard_energy_from_opponent_active(attack.fixed_damage, *num_coins)
         }
+        Mechanic::DamageAndOpponentCantGetPointsNextTurn => {
+            damage_and_opponent_cant_get_points_next_turn(attack.fixed_damage)
+        }
         Mechanic::DiscardOpponentActiveToolsBeforeDamage => {
             discard_opponent_active_tools_before_damage(attack.fixed_damage)
         }
@@ -4340,6 +4343,14 @@ fn flip_coins_bench_damage_per_head(
             }
         }
         AttackOutcome::damage(targets)
+    })
+}
+
+/// Machamp's Goal-Saving Chop: the opponent can't get any points during their next turn.
+fn damage_and_opponent_cant_get_points_next_turn(damage: u32) -> AttackOutcomes {
+    active_damage_effect_doutcome(damage, |_, state, action| {
+        let opponent = (action.actor + 1) % 2;
+        state.add_turn_effect(TurnEffect::NoPoints { player: opponent }, 1);
     })
 }
 

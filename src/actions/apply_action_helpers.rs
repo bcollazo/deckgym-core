@@ -971,7 +971,11 @@ pub(crate) fn handle_knockouts(
             let ko_initiator = (ko_receiver + 1) % 2;
             // Dusknoir's Fade into Darkness / Glimmora's Shattering Crystal: on a heads flip the
             // opponent gets no points at all for this Knock Out.
-            let points_won = if ko_pokemon.knockout_points_denied {
+            let points_blocked = state.current_player == ko_initiator
+                && state.get_current_turn_effects().iter().any(
+                    |e| matches!(e, TurnEffect::NoPoints { player } if *player == ko_initiator),
+                );
+            let points_won = if ko_pokemon.knockout_points_denied || points_blocked {
                 0
             } else {
                 ko_pokemon.card.get_knockout_points()
