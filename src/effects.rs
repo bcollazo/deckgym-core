@@ -67,6 +67,10 @@ pub enum CardEffect {
     DelayedDamage {
         amount: u32,
     },
+    /// Jirachi's Doom Desire: this Pokémon is Knocked Out outright at the end of its owner's turn.
+    /// Unlike `TurnEffect::DelayedSpotKnockOut` it sits on the Pokémon, so leaving the Active Spot
+    /// removes it.
+    DelayedKnockOut,
     /// If this Pokémon is damaged by an attack while in the Active Spot, deal `amount`
     /// damage to the Attacking Pokémon (e.g. Alolan Sandslash's Spike Armor). Temporary
     /// counterpart to RockyHelmet's always-on recoil.

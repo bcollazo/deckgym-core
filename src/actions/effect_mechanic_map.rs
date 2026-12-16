@@ -2439,6 +2439,10 @@ pub static EFFECT_MECHANIC_MAP: LazyLock<HashMap<&'static str, Mechanic>> = Lazy
         Mechanic::SelfDiscardAllEnergyAndDelayedSpotKnockOut,
     );
     map.insert(
+        "Discard all Energy from this Pokémon. At the end of your opponent's next turn, Knock Out the Defending Pokémon.",
+        Mechanic::SelfDiscardAllEnergyAndDelayedKnockOut,
+    );
+    map.insert(
         "Discard the top card of your deck, and if that card is an Item, this attack does 20 more damage.",
         Mechanic::DiscardTopSelfDeckExtraDamageIfMatch {
             trainer_type: Some(TrainerType::Item),
