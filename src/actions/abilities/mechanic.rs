@@ -312,6 +312,9 @@ pub enum AbilityMechanic {
     /// refreshed by `State::refresh_ability_board_bonuses`; the suppression itself is applied by
     /// `PlayedCard::ability()` / `ability_mechanic()`, which every in-play ability lookup uses.
     BasicPokemonHaveNoAbilities,
+    /// Claydol's Seal in Clay: "As long as this Pokémon is in play, each player can't attach any
+    /// Pokémon Tools from their hand." Passive; checked by Tool move generation.
+    NoToolsFromHand,
     /// Cherubi's En-fruits-iastic: "If this Pokémon has a Pokémon Tool attached, attacks used by
     /// this Pokémon cost `amount` less [`energy_type`] Energy." Resolved in
     /// `hooks::get_attack_cost`.

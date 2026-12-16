@@ -390,6 +390,18 @@ fn can_play_fossil(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec
 
 /// Check if a Pokemon tool can be played (requires at least 1 pokemon in play without a tool)
 fn can_play_tool(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Vec<SimpleAction>> {
+    // Claydol's Seal in Clay: while it is in play, neither player can attach Tools from hand.
+    let tools_sealed = (0..2).any(|player| {
+        state.enumerate_in_play_pokemon(player).any(|(_, pokemon)| {
+            matches!(
+                pokemon.ability_mechanic(),
+                Some(AbilityMechanic::NoToolsFromHand)
+            )
+        })
+    });
+    if tools_sealed {
+        return Some(vec![]);
+    }
     let valid_targets = enumerate_tool_choices(trainer_card, state, state.current_player).len();
     if valid_targets > 0 {
         Some(vec![SimpleAction::Play {
