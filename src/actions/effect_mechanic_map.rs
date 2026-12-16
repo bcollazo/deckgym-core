@@ -1827,6 +1827,12 @@ pub static EFFECT_MECHANIC_MAP: LazyLock<HashMap<&'static str, Mechanic>> = Lazy
         },
     );
     map.insert(
+        "Take a [F] Energy from your Energy Zone and attach it to this Pokémon.",
+        Mechanic::SelfChargeActive {
+            energies: vec![EnergyType::Fighting],
+        },
+    );
+    map.insert(
         "Take a [W] Energy from your Energy Zone and attach it to this Pokémon.",
         Mechanic::SelfChargeActive {
             energies: vec![EnergyType::Water],
