@@ -1996,6 +1996,10 @@ pub static EFFECT_MECHANIC_MAP: LazyLock<HashMap<&'static str, Mechanic>> = Lazy
         },
     );
     map.insert(
+        "This attack does 40 damage to each of your opponent's Pokémon.",
+        Mechanic::DamageAllOpponentPokemon { damage: 40 },
+    );
+    map.insert(
         "This attack does 10 more damage for each [W] Energy attached to this Pokémon.",
         Mechanic::ExtraDamagePerSpecificEnergy {
             energy_type: EnergyType::Water,

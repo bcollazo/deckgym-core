@@ -19,6 +19,7 @@ mod attacks_a_reused_mechanics_test;
 mod audino_test;
 mod azurill_spritzee_test;
 mod bellossom_a4_test;
+mod bellossom_c2_test;
 mod bidoof_super_fang_test;
 mod blastoise_double_splash_test;
 mod board_state_conditional_attacks_test;
