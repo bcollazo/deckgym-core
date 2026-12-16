@@ -841,6 +841,9 @@ pub enum Mechanic {
     /// among the opponent's Active Spot and Bench; whatever occupies that spot at the end of the
     /// opponent's next turn is Knocked Out outright. The knock-out twin of `DelayedSpotDamage`.
     SelfDiscardAllEnergyAndDelayedSpotKnockOut,
+    /// Jirachi's Doom Desire: discard all Energy from the attacking Pokémon; at the end of the
+    /// opponent's next turn, the Defending Pokémon (not its spot) is Knocked Out outright.
+    SelfDiscardAllEnergyAndDelayedKnockOut,
     /// Ultra Necrozma ex's Shoegaze: discard the top `count` cards of BOTH players' decks.
     DiscardTopEachPlayerDeck {
         count: usize,

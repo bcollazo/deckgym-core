@@ -45,4 +45,5 @@ fn is_legal(game: &Game<'static>, action: &SimpleAction) -> bool {
 
 mod bisharp_kingambit;
 mod dragapult;
+mod jirachi;
 mod lechonk;

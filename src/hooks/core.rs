@@ -431,7 +431,7 @@ pub(crate) fn on_end_turn(player_ending_turn: usize, state: &mut State) {
     // Process delayed spot KNOCK OUTS (Armaldo's Abyssal Drop). Like the spot damage above these
     // target a board position, but they are not damage: whatever occupies the spot is Knocked Out
     // regardless of damage reduction or prevention.
-    let triggered_spot_knock_outs: Vec<(usize, usize, usize)> = state
+    let mut triggered_knock_outs: Vec<(usize, usize, usize)> = state
         .get_current_turn_effects()
         .into_iter()
         .filter_map(|effect| match effect {
@@ -446,12 +446,22 @@ pub(crate) fn on_end_turn(player_ending_turn: usize, state: &mut State) {
         })
         .collect();
 
-    for (source_player, target_player, target_in_play_idx) in triggered_spot_knock_outs {
+    // Jirachi's Doom Desire knocks out the marked Pokémon itself, which is still Active: leaving
+    // the Active Spot would have removed the mark.
+    if state
+        .get_active(player_ending_turn)
+        .has_effect(&CardEffect::DelayedKnockOut)
+    {
+        let opponent = (player_ending_turn + 1) % 2;
+        triggered_knock_outs.push((opponent, player_ending_turn, 0));
+    }
+
+    for (source_player, target_player, target_in_play_idx) in triggered_knock_outs {
         let Some(target) = state.in_play_pokemon[target_player][target_in_play_idx].as_mut() else {
             continue;
         };
         debug!(
-            "Delayed spot knock out: Knocking out player {} slot {}",
+            "Delayed knock out: Knocking out player {} slot {}",
             target_player, target_in_play_idx
         );
         let remaining_hp = target.get_remaining_hp();

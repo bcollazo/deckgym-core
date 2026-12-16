@@ -1310,6 +1310,9 @@ fn forecast_effect_attack_by_mechanic(
         Mechanic::SelfDiscardAllEnergyAndDelayedSpotKnockOut => {
             self_discard_all_energy_and_delayed_spot_knock_out()
         }
+        Mechanic::SelfDiscardAllEnergyAndDelayedKnockOut => {
+            self_discard_all_energy_and_delayed_knock_out()
+        }
         Mechanic::DiscardTopEachPlayerDeck { count } => {
             discard_top_each_player_deck(attack.fixed_damage, *count)
         }
@@ -2443,6 +2446,18 @@ fn self_discard_all_energy_and_delayed_spot_knock_out() -> AttackOutcomes {
         if !choices.is_empty() {
             state.move_generation_stack.push((action.actor, choices));
         }
+    })
+}
+
+/// Jirachi's Doom Desire: discard every Energy from the attacker and mark the Defending Pokémon,
+/// which is Knocked Out at the end of the opponent's next turn (see `hooks::on_end_turn`).
+fn self_discard_all_energy_and_delayed_knock_out() -> AttackOutcomes {
+    active_damage_effect_doutcome(0, move |_, state, action| {
+        let to_discard = state.get_active(action.actor).attached_energy.clone();
+        state.discard_from_active(action.actor, &to_discard);
+
+        let opponent = (action.actor + 1) % 2;
+        state.add_effect_to_in_play(opponent, 0, CardEffect::DelayedKnockOut, 1);
     })
 }
 
