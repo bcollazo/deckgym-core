@@ -3,6 +3,7 @@ use deckgym::{
     card_ids::CardId,
     models::{EnergyType, PlayedCard},
     test_support::{attack_action, get_test_game_with_board},
+    Game,
 };
 
 /// Team Rocket's Slowking ex's Evil Inspiration: "Once during your turn, if this Pokémon is in
@@ -32,6 +33,27 @@ fn test_slowking_ex_evil_inspiration_draws_once_per_turn() {
     assert!(!choices
         .iter()
         .any(|choice| matches!(choice.action, SimpleAction::UseAbility { in_play_idx: 0 })));
+}
+
+/// Like Pidgeot's Mach Draw, Evil Inspiration is not offered when there is no card to draw.
+#[test]
+fn test_slowking_ex_evil_inspiration_is_not_offered_with_an_empty_deck() {
+    let mut game = get_test_game_with_board(
+        vec![PlayedCard::from_id(CardId::B4a026TeamRocketsSlowkingEx)],
+        vec![PlayedCard::from_id(CardId::A1211Snorlax)],
+    );
+    let offers_ability = |game: &Game<'static>| {
+        let (_, choices) = game.get_state_clone().generate_possible_actions();
+        choices
+            .iter()
+            .any(|choice| matches!(choice.action, SimpleAction::UseAbility { in_play_idx: 0 }))
+    };
+    assert!(offers_ability(&game));
+
+    let mut state = game.get_state_clone();
+    state.decks[0].cards.clear();
+    game.set_state(state);
+    assert!(!offers_ability(&game));
 }
 
 /// Team Rocket's Slowking ex's Hand Kinesis: 20 damage for each card in the attacker's hand.

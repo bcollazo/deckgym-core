@@ -155,7 +155,11 @@ fn can_use_ability_by_mechanic(
             !card.ability_used && card.attached_energy.contains(discard_energy)
         }
         AbilityMechanic::PoisonOpponentActive => _in_play_index == 0 && !card.ability_used,
-        AbilityMechanic::DrawCardIfActive { .. } => _in_play_index == 0 && !card.ability_used,
+        AbilityMechanic::DrawCard { require_active, .. } => {
+            !card.ability_used
+                && (!require_active || is_active)
+                && !state.decks[state.current_player].cards.is_empty()
+        }
         AbilityMechanic::ConfuseOpponentActive => _in_play_index == 0 && !card.ability_used,
         AbilityMechanic::BurnOpponentActive => !card.ability_used,
         AbilityMechanic::PutRentalCardInHand { .. } => !card.ability_used,

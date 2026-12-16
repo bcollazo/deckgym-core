@@ -275,7 +275,10 @@ pub static EFFECT_ABILITY_MECHANIC_MAP: LazyLock<HashMap<&'static str, AbilityMe
         map.insert("Once during your turn, if this Pokémon is in the Active Spot, you may make your opponent's Active Pokémon Poisoned.", AbilityMechanic::PoisonOpponentActive);
         map.insert(
             "Once during your turn, if this Pokémon is in the Active Spot, you may draw a card.",
-            AbilityMechanic::DrawCardIfActive { amount: 1 },
+            AbilityMechanic::DrawCard {
+                amount: 1,
+                require_active: true,
+            },
         );
         map.insert(
             "Once during your turn, if this Pokémon is in the Active Spot, you may switch in 1 of your opponent's Benched Pokémon that has damage on it to the Active Spot.",
@@ -384,6 +387,13 @@ pub static EFFECT_ABILITY_MECHANIC_MAP: LazyLock<HashMap<&'static str, AbilityMe
         map.insert(
             "Once during your turn, you may do 20 damage to 1 of your opponent's Pokémon.",
             AbilityMechanic::DamageOneOpponentPokemon { amount: 20 },
+        );
+        map.insert(
+            "Once during your turn, you may use this Ability. Draw a card.",
+            AbilityMechanic::DrawCard {
+                amount: 1,
+                require_active: false,
+            },
         );
         map.insert(
             "Once during your turn, you may flip a coin. If heads, switch in 1 of your opponent's Benched Pokémon to the Active Spot.",
