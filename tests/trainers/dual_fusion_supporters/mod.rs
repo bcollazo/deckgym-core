@@ -44,11 +44,11 @@ mod mart;
 
 mod rising;
 
+mod canari;
+
 /// Legend of the Silver Ocean Supporter printings whose rules are not implemented yet.
 /// Remove entries as each design is implemented.
-const PENDING_SUPPORTERS: [CardId; 7] = [
-    CardId::C2085Canari,
-    CardId::C2106Canari,
+const PENDING_SUPPORTERS: [CardId; 5] = [
     CardId::C2086Grimsley,
     CardId::C2107Grimsley,
     CardId::C2087YoungExpeditioner,
