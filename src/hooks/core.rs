@@ -1881,6 +1881,12 @@ fn calculate_type_boost_bonus(
                     debug!("Type damage bonus: Increasing damage by {}", amount);
                     bonus += amount;
                 }
+                AbilityMechanic::IncreaseDamageForBasicInPlay { amount }
+                    if attacking_pokemon.is_basic_in_play() =>
+                {
+                    debug!("Basic damage bonus: Increasing damage by {}", amount);
+                    bonus += amount;
+                }
                 _ => {}
             }
         }

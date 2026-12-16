@@ -173,7 +173,8 @@ fn forecast_ability_by_mechanic(
             panic!("IncreaseDamageWhenRemainingHpAtMost is a passive ability")
         }
         AbilityMechanic::IncreaseDamageForTypeInPlay { .. }
-        | AbilityMechanic::IncreaseDamageForTwoTypesInPlay { .. } => {
+        | AbilityMechanic::IncreaseDamageForTwoTypesInPlay { .. }
+        | AbilityMechanic::IncreaseDamageForBasicInPlay { .. } => {
             panic!("Type damage bonus mechanics are passive abilities")
         }
         AbilityMechanic::StartTurnRandomPokemonToHand { .. } => {
