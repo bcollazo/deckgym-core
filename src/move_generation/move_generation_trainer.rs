@@ -129,6 +129,7 @@ pub fn trainer_move_generation_implementation(
         CardId::A3a067Gladion => can_play_gladion(state, trainer_card),
         CardId::A3a069Lusamine => can_play_lusamine(state, trainer_card),
         CardId::A2153Volkner => can_play_volkner(state, trainer_card),
+        CardId::C2083SilverFeather => can_play_silver_feather(state, trainer_card),
         CardId::A3149Ilima => can_play_ilima(state, trainer_card),
         CardId::A3154Mallow => can_play_mallow(state, trainer_card),
         CardId::A3150Kiawe => can_play_kiawe(state, trainer_card),
@@ -859,6 +860,22 @@ fn can_play_volkner(state: &State, trainer_card: &Arc<TrainerCard>) -> Option<Ve
         return cannot_play_trainer();
     }
 
+    can_play_trainer(state, trainer_card)
+}
+
+/// Check if Silver Feather can be played (requires an Active Lugia ex and at least 1 [W] Energy
+/// in the discard pile)
+fn can_play_silver_feather(
+    state: &State,
+    trainer_card: &Arc<TrainerCard>,
+) -> Option<Vec<SimpleAction>> {
+    let player = state.current_player;
+    let active_is_lugia_ex = state
+        .maybe_get_active(player)
+        .is_some_and(|active| active.get_name() == "Lugia ex");
+    if !active_is_lugia_ex || !state.discard_energies[player].contains(&EnergyType::Water) {
+        return cannot_play_trainer();
+    }
     can_play_trainer(state, trainer_card)
 }
 
