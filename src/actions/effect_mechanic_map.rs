@@ -2410,6 +2410,14 @@ pub static EFFECT_MECHANIC_MAP: LazyLock<HashMap<&'static str, Mechanic>> = Lazy
             damage: 60,
         },
     );
+    // Dragapult - Dragon Darts
+    map.insert(
+        "This attack does 60 damage to 2 of your opponent's Pokémon.",
+        Mechanic::SelfDiscardEnergyAndDamageTwoOpponentPokemon {
+            energies: vec![],
+            damage: 60,
+        },
+    );
     map.insert(
         "Discard 3 [W] Energy from this Pokémon, and this attack does 50 damage to each of your opponent's Pokémon.",
         Mechanic::SelfDiscardEnergyAndDamageAllOpponentPokemon {

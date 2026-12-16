@@ -818,7 +818,8 @@ pub enum Mechanic {
     },
     /// Dewgong's Dual Blizzard: discard the listed Energy from the attacking Pokémon, then deal
     /// `damage` to each of 2 of the opponent's Pokémon of the attacker's choice (all of them if
-    /// fewer than 2 are in play).
+    /// fewer than 2 are in play). `energies` is empty for attacks that discard nothing
+    /// (Dragapult's Dragon Darts).
     SelfDiscardEnergyAndDamageTwoOpponentPokemon {
         energies: Vec<EnergyType>,
         damage: u32,

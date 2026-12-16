@@ -26,4 +26,5 @@ fn attack(game: &mut Game<'static>, attacker: CardId) {
         is_stack: false,
     });
 }
+mod dragapult;
 mod lechonk;
