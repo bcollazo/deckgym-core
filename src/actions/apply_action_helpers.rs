@@ -836,9 +836,17 @@ pub(crate) fn handle_damage_only(
                 debug!(
                     "Knockout retaliation: dealing {amount} damage to each of the attacker's Pokemon"
                 );
-                for pokemon in state.in_play_pokemon[attacking_player].iter_mut().flatten() {
-                    pokemon.apply_damage(*amount);
-                }
+                let targets: Vec<_> = state
+                    .enumerate_in_play_pokemon(attacking_player)
+                    .map(|(idx, _)| (*amount, attacking_player, idx))
+                    .collect();
+                handle_damage_only(
+                    state,
+                    (target_player, 0),
+                    &targets,
+                    false,
+                    DamageModifierContext::default(),
+                );
             }
             _ => {}
         }
