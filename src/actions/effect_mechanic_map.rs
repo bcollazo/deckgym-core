@@ -3112,6 +3112,14 @@ pub static EFFECT_MECHANIC_MAP: LazyLock<HashMap<&'static str, Mechanic>> = Lazy
         },
     );
     map.insert(
+        "Discard a [W] Energy from this Pokémon, and this attack also does 30 damage to 1 of your opponent's Benched Pokémon.",
+        Mechanic::SelfDiscardEnergyAndChoiceBenchDamage {
+            energies: vec![EnergyType::Water],
+            opponent: true,
+            bench_damage: 30,
+        },
+    );
+    map.insert(
         "Discard a [W] Energy from this Pokémon, and this attack also does 40 damage to 1 of your opponent's Benched Pokémon.",
         Mechanic::SelfDiscardEnergyAndChoiceBenchDamage {
             energies: vec![EnergyType::Water],
