@@ -2930,6 +2930,7 @@ pub static EFFECT_MECHANIC_MAP: LazyLock<HashMap<&'static str, Mechanic>> = Lazy
         },
     );
     map.insert("Flip 3 coins. For each heads, discard a random Energy from your opponent's Active Pokémon.", Mechanic::CoinFlipsDiscardEnergyFromOpponentActive { num_coins: 3 });
+    map.insert("Flip 2 coins. For each heads, discard a random Energy from your opponent's Active Pokémon.", Mechanic::CoinFlipsDiscardEnergyFromOpponentActive { num_coins: 2 });
     map.insert(
         "If this Pokémon's remaining HP is 60 or less, this attack does nothing.",
         Mechanic::NoDamageIfSelfHpAtMost { threshold: 60 },

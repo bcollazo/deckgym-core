@@ -81,6 +81,7 @@ mod entei_test;
 mod farigiraf_dipplin_test;
 mod flutter_mane_ex_test;
 mod flygon_ex_test;
+mod galarian_perrserker_ex_c2_test;
 mod gallade_test;
 mod game_state_attacks_d_test;
 mod gardevoir_psy_turbo_test;
