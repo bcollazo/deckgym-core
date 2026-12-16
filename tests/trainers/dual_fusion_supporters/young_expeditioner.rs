@@ -66,3 +66,25 @@ fn basic_pokemon_take_full_damage_without_young_expeditioner() {
     let (first, second) = damage_taken_by_active(None, vec![pokemon("A1 211")]);
     assert_eq!((first, second), (40, 40));
 }
+
+/// A Fossil is played "as if it were a 40-HP Basic [C] Pokémon".
+#[test]
+fn young_expeditioner_protects_a_fossil() {
+    for (with_supporter, remaining_hp) in [(false, 10), (true, 30)] {
+        let mut g = get_test_game_with_board(
+            vec![PlayedCard::from_id(CardId::A1216HelixFossil)],
+            vec![PlayedCard::from_id(CardId::C2062Purrloin).with_energy(vec![EnergyType::Darkness])],
+        );
+        if with_supporter {
+            play(&mut g, CardId::C2087YoungExpeditioner);
+        }
+        end_turn(&mut g, 0);
+        // Purrloin's Cat Kick does 30.
+        g.apply_action(&Action {
+            actor: 1,
+            action: attack_action(CardId::C2062Purrloin, 0),
+            is_stack: false,
+        });
+        assert_eq!(g.get_state_clone().get_remaining_hp(0, 0), remaining_hp);
+    }
+}
