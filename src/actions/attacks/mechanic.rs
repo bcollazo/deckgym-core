@@ -860,6 +860,10 @@ pub enum Mechanic {
     DrawUntilHandMatchesOpponent,
     /// Sinistea's Dual Draw: each player draws a card.
     EachPlayerDrawsCard,
+    /// Polteageist's Poltergeist: damage for each Trainer card in the opponent's hand.
+    DamagePerTrainerInOpponentHand {
+        damage_per_trainer: u32,
+    },
 
     /// Bewear's Superpowered Hug: flip `num_coins`; if every one is heads, the opponent's Active
     /// Pokémon is Knocked Out (so the attacker scores the point).
