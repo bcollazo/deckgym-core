@@ -84,6 +84,8 @@ static EVIOLITE_EFFECT: LazyLock<String> =
     LazyLock::new(|| tool_effect_text_from_card_id(CardId::C1123Eviolite));
 static LIGHT_BALL_EFFECT: LazyLock<String> =
     LazyLock::new(|| tool_effect_text_from_card_id(CardId::C1124LightBall));
+static GIANT_BOMB_EFFECT: LazyLock<String> =
+    LazyLock::new(|| tool_effect_text_from_card_id(CardId::C2084GiantBomb));
 static CLEAR_VEIL_EFFECT: LazyLock<String> =
     LazyLock::new(|| tool_effect_text_from_card_id(CardId::B4149ClearVeil));
 
@@ -175,5 +177,6 @@ pub fn is_tool_effect_implemented(trainer_card: &TrainerCard) -> bool {
             || e == CLEAR_VEIL_EFFECT.as_str()
             || e == EVIOLITE_EFFECT.as_str()
             || e == LIGHT_BALL_EFFECT.as_str()
+            || e == GIANT_BOMB_EFFECT.as_str()
     )
 }

@@ -5,6 +5,7 @@ mod coverage_tools_test;
 mod deceptive_needle_test;
 mod dual_customization_test;
 mod electrical_cord_test;
+mod giant_bomb_test;
 mod leftovers_test;
 mod lucky_egg_test;
 mod lucky_ice_pop_test;

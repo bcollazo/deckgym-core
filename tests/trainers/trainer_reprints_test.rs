@@ -80,7 +80,6 @@ fn trainer_coverage_has_only_the_documented_pending_designs() {
     missing.sort_by_key(|id| format!("{id:?}"));
     missing.dedup();
     let mut pending: Vec<CardId> = vec![
-        CardId::C2084GiantBomb,
         CardId::C2085Canari,
         CardId::C2086Grimsley,
         CardId::C2087YoungExpeditioner,
