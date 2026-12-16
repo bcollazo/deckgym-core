@@ -69,6 +69,7 @@ pub fn forecast_trainer_action(
             })
         }
         CardId::C2086Grimsley => grimsley_outcomes(),
+        CardId::C2087YoungExpeditioner => Outcomes::single_fn(young_expeditioner_effect),
         CardId::C1129PokeMartGuy => {
             card_search_outcomes_with_filter_multiple(acting_player, state, 2, |card| {
                 ["Super Potion", "Max Repel", "Full Heal"].contains(&card.get_name().as_str())
@@ -321,6 +322,18 @@ fn blue_effect(_: &mut StdRng, state: &mut State, action: &Action) {
     state.add_turn_effect(
         TurnEffect::ReducedDamageForAllPokemon {
             amount: 10,
+            player: action.actor,
+        },
+        1,
+    );
+}
+
+/// Young Expeditioner: "During your opponent's next turn, all of your Basic Pokémon take -20
+/// damage from attacks from your opponent's Pokémon."
+fn young_expeditioner_effect(_: &mut StdRng, state: &mut State, action: &Action) {
+    state.add_turn_effect(
+        TurnEffect::ReducedDamageForBasicPokemon {
+            amount: 20,
             player: action.actor,
         },
         1,
