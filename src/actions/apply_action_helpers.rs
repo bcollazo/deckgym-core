@@ -809,7 +809,7 @@ pub(crate) fn handle_damage_only(
             let attacking_pokemon = state.in_play_pokemon[attacking_player][0]
                 .as_ref()
                 .expect("Active Pokemon should be there");
-            if delayed_counter_damage > 0 && has_tool(attacking_pokemon, CardId::A2148RockyHelmet) {
+            if hit_back_damage > 0 && has_tool(attacking_pokemon, CardId::A2148RockyHelmet) {
                 let target_pokemon = state.in_play_pokemon[target_player][target_pokemon_idx]
                     .as_mut()
                     .expect("Pokemon should be there if taking damage");

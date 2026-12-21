@@ -11,6 +11,7 @@ use deckgym::{
     actions::{Action, SimpleAction},
     card_ids::CardId,
     database::get_card_by_enum,
+    effects::CardEffect,
     models::{EnergyType, PlayedCard},
     test_support::{attack_action, get_test_game_with_board},
 };
@@ -150,5 +151,108 @@ fn test_rocky_helmet_recoil_gets_no_bonus() {
     assert_eq!(
         hp_before - game.get_state_clone().get_remaining_hp(1, 0),
         20
+    );
+}
+
+#[test]
+fn test_hit_back_is_cut_by_the_attacking_pokemons_heavy_helmet() {
+    // Heavy Helmet: "... takes −20 damage from attacks from your opponent's Pokémon."
+    let with_helmet = || snorlax().with_tool(get_card_by_enum(CardId::B1219HeavyHelmet));
+    let togekiss = CardId::C2041Togekiss;
+    assert_eq!(
+        hit_back(
+            mega_sableye(),
+            &[togekiss, togekiss],
+            with_helmet(),
+            CardId::A1211Snorlax
+        ),
+        80, // recorded: 40 + 30 + 30 - 20
+    );
+    let togedemaru = (
+        CardId::A3b048Togedemaru,
+        vec![EnergyType::Metal, EnergyType::Metal],
+    );
+    assert_eq!(
+        hit_back(togedemaru, &[], with_helmet(), CardId::A1211Snorlax),
+        10, // recorded: 30 - 20
+    );
+}
+
+#[test]
+fn test_hit_back_is_cut_by_the_attacking_pokemons_eviolite() {
+    // Eviolite: "The Basic Pokémon this card is attached to takes −20 damage from attacks from
+    // your opponent's Pokémon."
+    let mega_diancie = PlayedCard::from_id(CardId::B3b032MegaDiancieEx)
+        .with_energy(vec![EnergyType::Psychic; 3])
+        .with_tool(get_card_by_enum(CardId::C1123Eviolite));
+    assert_eq!(
+        hit_back(
+            mega_sableye(),
+            &[],
+            mega_diancie,
+            CardId::B3b032MegaDiancieEx
+        ),
+        20, // recorded: 40 - 20
+    );
+}
+
+#[test]
+fn test_hit_back_is_cut_by_the_attacking_pokemons_intimidating_fang() {
+    // Intimidating Fang: "As long as this Pokémon is in the Active Spot, attacks used by your
+    // opponent's Active Pokémon do −20 damage."
+    let luxray = PlayedCard::from_id(CardId::A3a015Luxray).with_energy(vec![
+        EnergyType::Lightning,
+        EnergyType::Lightning,
+        EnergyType::Colorless,
+    ]);
+    assert_eq!(
+        hit_back(mega_sableye(), &[], luxray, CardId::A3a015Luxray),
+        40 - 20
+    );
+}
+
+#[test]
+fn test_hit_back_of_a_pokemon_ex_is_prevented_by_safeguard() {
+    // Safeguard: "Prevent all damage done to this Pokémon by attacks from your opponent's
+    // Pokémon ex."
+    let oricorio = || {
+        PlayedCard::from_id(CardId::A3066Oricorio)
+            .with_energy(vec![EnergyType::Lightning, EnergyType::Colorless])
+    };
+    assert_eq!(
+        hit_back(mega_sableye(), &[], oricorio(), CardId::A3066Oricorio),
+        0, // recorded
+    );
+    assert_eq!(
+        hit_back(
+            mega_sableye(),
+            &[CardId::C2041Togekiss],
+            oricorio(),
+            CardId::A3066Oricorio
+        ),
+        0
+    );
+    // Togedemaru is not a Pokémon ex.
+    let togedemaru = (
+        CardId::A3b048Togedemaru,
+        vec![EnergyType::Metal, EnergyType::Metal],
+    );
+    assert_eq!(
+        hit_back(togedemaru, &[], oricorio(), CardId::A3066Oricorio),
+        30
+    );
+}
+
+#[test]
+fn test_hit_back_is_prevented_by_stance() {
+    // Stance works from the turn Samurott evolves: "... prevent all damage from—and effects of—
+    // attacks from your opponent's Pokémon done to this Pokémon until the end of your opponent's
+    // next turn."
+    let mut samurott = PlayedCard::from_id(CardId::B4044Samurott)
+        .with_energy(vec![EnergyType::Water, EnergyType::Water]);
+    samurott.add_effect(CardEffect::PreventAllDamageAndEffects, 1);
+    assert_eq!(
+        hit_back(mega_sableye(), &[], samurott, CardId::B4044Samurott),
+        0
     );
 }
