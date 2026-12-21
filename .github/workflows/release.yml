@@ -7,7 +7,8 @@ name: Release
 # main as "Release vX.Y.Z", tags the commit and creates a GitHub Release whose
 # notes list the commit subjects since the previous tag. Almost every change to
 # the engine can change simulation results, so the scheduled run always bumps
-# the minor version; a manual run can bump the patch version for a hotfix.
+# the minor version. A manual run can instead bump the patch version, for a
+# hotfix, or the major version, for a milestone such as 1.0.0.
 
 on:
   schedule:
@@ -22,6 +23,7 @@ on:
         options:
           - minor
           - patch
+          - major
 
 permissions:
   contents: write
@@ -77,7 +79,9 @@ jobs:
         run: |
           current=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
           IFS=. read -r major minor patch <<< "$current"
-          if [ "$BUMP" = "patch" ]; then
+          if [ "$BUMP" = "major" ]; then
+            next="$((major + 1)).0.0"
+          elif [ "$BUMP" = "patch" ]; then
             next="$major.$minor.$((patch + 1))"
           else
             next="$major.$((minor + 1)).0"
