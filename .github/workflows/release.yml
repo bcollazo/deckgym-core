@@ -1,0 +1,110 @@
+name: Release
+
+# Cuts a release whenever main has moved since the last one: once a day, or on
+# demand for an urgent fix. Contributors don't do anything to make a release.
+#
+# A release bumps the version in Cargo.toml and Cargo.lock, commits that to
+# main as "Release vX.Y.Z", tags the commit and creates a GitHub Release whose
+# notes list the commit subjects since the previous tag. Almost every change to
+# the engine can change simulation results, so the scheduled run always bumps
+# the minor version; a manual run can bump the patch version for a hotfix.
+
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Which part of the version to bump"
+        required: true
+        default: minor
+        type: choice
+        options:
+          - minor
+          - patch
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main with tags
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Find commits since the last release
+        id: changes
+        run: |
+          last_tag=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          if [ -n "$last_tag" ]; then
+            range="$last_tag..HEAD"
+          else
+            range="HEAD"
+          fi
+          count=$(git rev-list --count --no-merges "$range")
+          echo "Last release: ${last_tag:-none}; $count new commits"
+          {
+            echo "last_tag=$last_tag"
+            echo "count=$count"
+          } >> "$GITHUB_OUTPUT"
+          if [ -n "$last_tag" ]; then
+            git log --no-merges --format='- %s' "$range" > "$RUNNER_TEMP/notes.md"
+          else
+            echo "First versioned release of deckgym-core." > "$RUNNER_TEMP/notes.md"
+          fi
+
+      - name: Use Rust stable
+        if: steps.changes.outputs.count != '0'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run tests
+        if: steps.changes.outputs.count != '0'
+        run: cargo test --features "tui test-utils" --all-targets
+
+      - name: Bump the version
+        id: version
+        if: steps.changes.outputs.count != '0'
+        env:
+          BUMP: ${{ inputs.bump || 'minor' }}
+        run: |
+          current=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          IFS=. read -r major minor patch <<< "$current"
+          if [ "$BUMP" = "patch" ]; then
+            next="$major.$minor.$((patch + 1))"
+          else
+            next="$major.$((minor + 1)).0"
+          fi
+          # The [package] version is the first `version = ` line in Cargo.toml.
+          sed -i "0,/^version = \".*\"$/s//version = \"$next\"/" Cargo.toml
+          cargo update --workspace
+          echo "Bumped $current -> $next"
+          echo "tag=v$next" >> "$GITHUB_OUTPUT"
+
+      - name: Commit, tag and push
+        if: steps.changes.outputs.count != '0'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Release $TAG"
+          git tag -a "$TAG" -m "Release $TAG"
+          # Atomic, so main and the tag move together or not at all. If someone
+          # pushed to main during this run, the push is rejected and nothing is
+          # released; the next run releases everything, tested together.
+          git push --atomic origin HEAD:main "$TAG"
+
+      - name: Create the GitHub Release
+        if: steps.changes.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag

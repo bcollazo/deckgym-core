@@ -27,6 +27,10 @@ pub mod trainer_identity;
 
 pub mod test_support;
 
+/// The engine's version, from Cargo.toml. The Release workflow bumps it on
+/// every release, so it names the release this build came from.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
 pub use deck::Deck;
 pub use game::Game;
 pub use hooks::to_playable_card;
