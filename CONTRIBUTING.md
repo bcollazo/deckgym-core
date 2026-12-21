@@ -53,6 +53,12 @@ Claude Code will guide you through the implementation, explain the code, and hel
    ```
 7. **Create a Pull Request**: Go to the repository on GitHub and click "New Pull Request".
 
+## Releases
+
+Releases are automatic. Once a day, if `main` has changed since the last release, the [Release workflow](./.github/workflows/release.yml) runs the tests, bumps the version in `Cargo.toml`, tags it and publishes a [GitHub Release](https://github.com/bcollazo/deckgym-core/releases) listing the commits since the previous one. A merged change ships in the next day's release, so you never need to bump the version or edit a changelog yourself. Commit subjects become the release notes, so describe the change in the subject line, like "Implement Alder (P-C 023)".
+
+Each release bumps the minor version, since almost any change to the engine can change simulation results. Maintainers can also run the workflow by hand from the Actions tab to release an urgent fix right away, choosing a patch bump for a hotfix, or a major bump for a milestone release.
+
 ## Reporting Issues
 
 If you find a bug or have a feature request, please create an issue on GitHub. Provide as much detail as possible to help us understand and address the issue.
