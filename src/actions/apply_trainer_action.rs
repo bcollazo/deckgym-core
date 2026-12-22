@@ -1951,33 +1951,8 @@ pub fn may_effect(acting_player: usize, state: &State) -> Outcomes {
         });
     }
 
-    // For drawing 2 Pokemon, we need to generate all possible pairs
-    // Each outcome draws 2 different Pokemon (or fewer if not enough in deck)
-    let num_to_draw = min(2, num_pokemon);
-    if num_to_draw == 1 {
-        // Only 1 Pokemon in deck - simple case
-        let probabilities = vec![1.0];
-        let mut outcomes: Mutations = vec![];
-        outcomes.push(Box::new(move |_rng, state, action| {
-            let pokemon = state
-                .iter_deck_pokemon(action.actor)
-                .next()
-                .cloned()
-                .expect("Pokemon should be in deck");
-            state.transfer_card_from_deck_to_hand(action.actor, &pokemon);
-            // Queue shuffling that Pokemon back into deck
-            state.move_generation_stack.push((
-                action.actor,
-                vec![SimpleAction::ShufflePokemonIntoDeck {
-                    hand_pokemon: vec![pokemon],
-                }],
-            ));
-        }));
-        return Outcomes::from_parts(probabilities, outcomes);
-    }
-
-    // Drawing 2 Pokemon - generate all possible unordered combinations
-    let draw_combinations = generate_combinations(&deck_pokemon, num_to_draw);
+    // Generate all possible unordered pairs (or the only Pokemon, if there is just one in deck)
+    let draw_combinations = generate_combinations(&deck_pokemon, min(2, num_pokemon));
     let num_outcomes = draw_combinations.len();
     let probabilities = vec![1.0 / (num_outcomes as f64); num_outcomes];
     let mut outcomes: Mutations = vec![];

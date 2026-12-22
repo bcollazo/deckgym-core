@@ -125,3 +125,38 @@ fn test_may_probabilities_with_multiple_pokemon() {
         );
     }
 }
+
+#[test]
+fn test_may_with_one_pokemon_in_the_deck_can_send_back_another() {
+    // "For each Pokémon you put into your hand in this way, choose a Pokémon to shuffle from your
+    // hand into your deck": any Pokémon in the hand can go back, not only the one that came.
+    let squirtle = get_card_by_enum(CardId::A1053Squirtle);
+    let charmander = get_card_by_enum(CardId::A1033Charmander);
+
+    let mut state = State::new(&Deck::default(), &Deck::default());
+    state.turn_count = 1; // this is so that move generation is not from setup phase
+    state.hands[0] = vec![squirtle.clone()];
+    state.decks[0].cards = vec![charmander.clone(), get_card_by_enum(CardId::PA005PokeBall)];
+    state.current_player = 0;
+
+    let (probabilities, mut mutations) = may_effect(0, &state).into_branches();
+    assert_eq!(probabilities, vec![1.0]);
+    let action = Action {
+        actor: 0,
+        action: SimpleAction::Play {
+            trainer_card: get_card_by_enum(CardId::B1223May).as_trainer().clone(),
+        },
+        is_stack: false,
+    };
+    mutations.swap_remove(0)(&mut StdRng::seed_from_u64(42), &mut state, &action);
+    assert_eq!(state.hands[0].len(), 2);
+
+    let (_, choices) = state.generate_possible_actions();
+    let sent_back: Vec<&SimpleAction> = choices.iter().map(|choice| &choice.action).collect();
+    assert_eq!(sent_back.len(), 2);
+    for pokemon in [squirtle, charmander] {
+        assert!(sent_back.contains(&&SimpleAction::ShufflePokemonIntoDeck {
+            hand_pokemon: vec![pokemon],
+        }));
+    }
+}
