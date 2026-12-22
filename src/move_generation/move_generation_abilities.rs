@@ -158,11 +158,14 @@ fn can_use_ability_by_mechanic(
         AbilityMechanic::DrawCard { require_active, .. } => {
             !card.ability_used
                 && (!require_active || is_active)
+                && state.hand_room(state.current_player) > 0
                 && !state.decks[state.current_player].cards.is_empty()
         }
         AbilityMechanic::ConfuseOpponentActive => _in_play_index == 0 && !card.ability_used,
         AbilityMechanic::BurnOpponentActive => !card.ability_used,
-        AbilityMechanic::PutRentalCardInHand { .. } => !card.ability_used,
+        AbilityMechanic::PutRentalCardInHand { .. } => {
+            !card.ability_used && state.hand_room(state.current_player) > 0
+        }
         AbilityMechanic::RandomStatusConditionToOpponentActive { options } => {
             !card.ability_used
                 && !selectable_status_conditions(

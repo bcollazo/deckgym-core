@@ -392,3 +392,30 @@ fn test_no_hand_passes_10_cards_in_random_games() {
     }
     assert_eq!(fullest, 10);
 }
+
+#[test]
+fn test_abilities_that_only_add_a_card_need_room_in_the_hand() {
+    // Recorded in game: with 10 cards in hand, Team Rocket's Slowking ex's Evil Inspiration ("you
+    // may draw a card") couldn't be used.
+    for id in [
+        CardId::B4a026TeamRocketsSlowkingEx,
+        CardId::C2078Pidgeot,  // Mach Draw
+        CardId::C1015Ribombee, // Honey Gather
+    ] {
+        for (held, offered) in [(9, true), (10, false)] {
+            let game = game_with_hands(
+                0,
+                vec![pokemon(id)],
+                vec![pokemon(CardId::A1211Snorlax)],
+                [held, 0],
+            );
+            let (_, actions) = game.get_state_clone().generate_possible_actions();
+            let use_ability = SimpleAction::UseAbility { in_play_idx: 0 };
+            assert_eq!(
+                actions.iter().any(|action| action.action == use_ability),
+                offered,
+                "{id:?} with {held} cards"
+            );
+        }
+    }
+}
