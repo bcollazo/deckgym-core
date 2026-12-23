@@ -801,8 +801,9 @@ fn coin_flip_sleep_opponent_active() -> Outcomes {
 }
 
 /// Galarian Perrserker's Dig Up: put `amount` random Pokémon Tool cards from the discard pile
-/// into hand. Every unordered combination of that size is its own equally likely branch, so the
-/// randomness is visible in the forecast (cf. `card_search_outcomes_with_filter_multiple`).
+/// into hand, or as many as fit. Every unordered combination of that size is its own equally likely
+/// branch, so the randomness is visible in the forecast (cf.
+/// `card_search_outcomes_with_filter_multiple`).
 fn put_random_tools_from_discard_to_hand(actor: usize, state: &State, amount: usize) -> Outcomes {
     let tools: Vec<Card> = state.discard_piles[actor]
         .iter()
@@ -815,20 +816,15 @@ fn put_random_tools_from_discard_to_hand(actor: usize, state: &State, amount: us
         return Outcomes::single_fn(|_, _, _| {});
     }
 
-    let combinations = generate_combinations(&tools, amount.min(tools.len()));
+    let amount = amount.min(tools.len()).min(state.hand_room(actor));
+    let combinations = generate_combinations(&tools, amount);
     let probabilities = vec![1.0 / combinations.len() as f64; combinations.len()];
     let mutations: Mutations = combinations
         .into_iter()
         .map(|combo| -> Mutation {
             Box::new(move |_, state, action| {
                 for card in &combo {
-                    if let Some(idx) = state.discard_piles[action.actor]
-                        .iter()
-                        .position(|c| c == card)
-                    {
-                        state.discard_piles[action.actor].remove(idx);
-                        state.hands[action.actor].push(card.clone());
-                    }
+                    state.transfer_card_from_discard_to_hand(action.actor, card);
                 }
             })
         })
@@ -837,16 +833,20 @@ fn put_random_tools_from_discard_to_hand(actor: usize, state: &State, amount: us
 }
 
 /// Raticate's Treasure Collecting: look at the top `amount` cards of the deck, keep every Item
-/// card and shuffle the rest back in.
+/// card that fits in the hand and shuffle the rest back in.
 fn take_items_from_top_of_deck(amount: usize) -> Outcomes {
     Outcomes::single_fn(move |rng, state, action| {
+        let mut room = state.hand_room(action.actor);
         let deck = &mut state.decks[action.actor];
         let take = amount.min(deck.cards.len());
         let looked_at: Vec<Card> = deck.cards.drain(..take).collect();
         let mut put_back = Vec::new();
         for card in looked_at {
             match &card {
-                Card::Trainer(trainer) if trainer.trainer_card_type == TrainerType::Item => {
+                Card::Trainer(trainer)
+                    if trainer.trainer_card_type == TrainerType::Item && room > 0 =>
+                {
+                    room -= 1;
                     state.hands[action.actor].push(card)
                 }
                 _ => put_back.push(card),

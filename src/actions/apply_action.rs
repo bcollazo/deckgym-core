@@ -1103,15 +1103,10 @@ fn apply_move_energy_and_reoffer(
 }
 
 fn apply_return_pokemon_to_hand(acting_player: usize, state: &mut State, in_play_idx: usize) {
-    let played_card = state.in_play_pokemon[acting_player][in_play_idx]
-        .take()
-        .expect("Pokemon should be there if returning to hand");
-    let mut cards_to_collect = played_card.cards_behind.clone();
-    cards_to_collect.push(played_card.card.clone());
-    state.hands[acting_player].extend(cards_to_collect);
+    let returned = state.return_from_play_to_hand(acting_player, in_play_idx);
 
     // If returning the active, trigger promotion or declare winner.
-    if in_play_idx == 0 {
+    if returned && in_play_idx == 0 {
         state.trigger_promotion_or_declare_winner(acting_player);
     }
 }
@@ -1473,14 +1468,7 @@ fn forecast_discard_own_cards(acting_player: usize, cards: &[Card]) -> Outcomes 
 fn forecast_put_discard_card_in_hand(acting_player: usize, card: &Card) -> Outcomes {
     let card = card.clone();
     Outcomes::single_fn(move |_rng, state, _action| {
-        if let Some(idx) = state.discard_piles[acting_player]
-            .iter()
-            .position(|c| c == &card)
-        {
-            state.discard_piles[acting_player].remove(idx);
-            state.hands[acting_player].push(card.clone());
-            debug!("Put {card} from the discard pile into hand");
-        }
+        state.transfer_card_from_discard_to_hand(acting_player, &card);
     })
 }
 
@@ -1617,14 +1605,13 @@ fn take_top_deck_card_and_shuffle(
     card: &Card,
     look_count: usize,
 ) {
-    let index = state.decks[actor]
+    let is_there = state.decks[actor]
         .cards
         .iter()
         .take(look_count)
-        .position(|candidate| candidate == card);
-    if let Some(index) = index {
-        let chosen = state.decks[actor].cards.remove(index);
-        state.hands[actor].push(chosen);
+        .any(|candidate| candidate == card);
+    if is_there {
+        state.transfer_card_from_deck_to_hand(actor, card);
         state.decks[actor].shuffle(false, rng);
     }
 }

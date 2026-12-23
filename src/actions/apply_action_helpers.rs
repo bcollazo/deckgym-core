@@ -1047,10 +1047,10 @@ pub(crate) fn handle_knockouts(
             && ko_receiver != attacking_ref.0
             && state.in_play_pokemon[ko_receiver][ko_pokemon_idx]
                 .as_ref()
-                .is_some_and(|pokemon| has_tool(pokemon, CardId::A4155RescueScarf));
+                .is_some_and(|pokemon| has_tool(pokemon, CardId::A4155RescueScarf))
+            && state.return_from_play_to_hand(ko_receiver, ko_pokemon_idx);
         if rescued {
-            debug!("Rescue Scarf: Returning the Knocked Out Pokemon to its owner's hand");
-            state.return_from_play_to_hand(ko_receiver, ko_pokemon_idx);
+            debug!("Rescue Scarf: Returned the Knocked Out Pokemon to its owner's hand");
         } else {
             state.discard_from_play(ko_receiver, ko_pokemon_idx);
         }

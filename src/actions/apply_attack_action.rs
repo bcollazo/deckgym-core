@@ -2243,19 +2243,9 @@ fn coin_flip_return_opponent_active_to_hand() -> AttackOutcomes {
     AttackOutcomes::binary_coin(
         active_damage_effect_outcome(0, move |_, state, action| {
             let opponent = (action.actor + 1) % 2;
-            let active = state.in_play_pokemon[opponent][0]
-                .take()
-                .expect("Active Pokemon should be there");
-
-            let mut cards_to_hand = active.cards_behind.clone();
-            cards_to_hand.push(active.card.clone());
-            state.hands[opponent].extend(cards_to_hand);
-
-            state.discard_piles[opponent].extend(active.attached_tools.iter().cloned());
-            state.discard_energies[opponent].extend(active.attached_energy.iter().cloned());
-
-            state.refresh_double_grass_bonus_for_player(opponent);
-            state.trigger_promotion_or_declare_winner(opponent);
+            if state.return_from_play_to_hand(opponent, 0) {
+                state.trigger_promotion_or_declare_winner(opponent);
+            }
         }),
         active_damage_outcome(0),
     )
@@ -5905,6 +5895,7 @@ fn self_heal_if_defender_poisoned(state: &State, damage: u32, heal: u32) -> Atta
 
 /// Celebi's Temporal Leaves: return the top Evolution card of the opponent's Active Pokémon to
 /// their hand, keeping damage counters, Energy and any attached Tool on the Pokémon underneath.
+/// Nothing is devolved if the card doesn't fit in their hand.
 fn devolve_opponent_active(damage: u32) -> AttackOutcomes {
     active_damage_effect_doutcome(damage, move |_, state, action| {
         let opponent = (action.actor + 1) % 2;
@@ -5912,7 +5903,7 @@ fn devolve_opponent_active(damage: u32) -> AttackOutcomes {
             return;
         };
         // A Pokémon already Knocked Out by this attack is discarded, not devolved.
-        if active.is_knocked_out() {
+        if active.is_knocked_out() || state.hand_room(opponent) == 0 {
             return;
         }
         let Some(previous) = active.cards_behind.last().cloned() else {
@@ -6071,8 +6062,8 @@ fn random_card_from_discard_to_hand(
             return;
         }
         let picked = matching_indices[rng.gen_range(0..matching_indices.len())];
-        let card = state.discard_piles[action.actor].remove(picked);
-        state.hands[action.actor].push(card);
+        let card = state.discard_piles[action.actor][picked].clone();
+        state.transfer_card_from_discard_to_hand(action.actor, &card);
     });
     if coin_flip {
         AttackOutcomes::binary_coin(recover, active_damage_outcome(damage))

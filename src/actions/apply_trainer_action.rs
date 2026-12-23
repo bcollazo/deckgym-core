@@ -463,9 +463,10 @@ fn budding_expeditioner_effect(_: &mut StdRng, state: &mut State, action: &Actio
     {
         return;
     }
-    // Mirrors Koga: the whole stack goes back to hand and the attached Energy disappears.
-    state.return_from_play_to_hand(player, 0);
-    state.trigger_promotion_or_declare_winner(player);
+    // Mirrors Koga: the whole stack goes back to hand and the attached Energy is discarded.
+    if state.return_from_play_to_hand(player, 0) {
+        state.trigger_promotion_or_declare_winner(player);
+    }
 }
 
 /// Pokémon Flute: "Put a Basic Pokémon from your opponent's discard pile onto their Bench."
@@ -661,13 +662,7 @@ fn random_from_discard_to_hand(candidates: Vec<Card>) -> Outcomes {
     let mut outcomes: Mutations = vec![];
     for card in candidates {
         outcomes.push(Box::new(move |_, state, action| {
-            if let Some(idx) = state.discard_piles[action.actor]
-                .iter()
-                .position(|c| *c == card)
-            {
-                state.discard_piles[action.actor].remove(idx);
-                state.hands[action.actor].push(card.clone());
-            }
+            state.transfer_card_from_discard_to_hand(action.actor, &card);
         }));
     }
     Outcomes::from_parts(probabilities, outcomes)
@@ -693,13 +688,7 @@ fn fisher_outcomes(acting_player: usize, state: &State) -> Outcomes {
                         break;
                     }
                     let card = candidates[rng.gen_range(0..candidates.len())].clone();
-                    if let Some(idx) = state.discard_piles[action.actor]
-                        .iter()
-                        .position(|c| *c == card)
-                    {
-                        state.discard_piles[action.actor].remove(idx);
-                        state.hands[action.actor].push(card);
-                    }
+                    state.transfer_card_from_discard_to_hand(action.actor, &card);
                 }
             },
         )
@@ -1051,13 +1040,7 @@ fn lucky_ice_pop_outcomes(_state: &State, _acting_player: usize) -> Outcomes {
         // Card was already discarded by wrap_with_common_logic, move it back to hand
         if let SimpleAction::Play { trainer_card } = &action.action {
             let card = Card::Trainer(trainer_card.clone());
-            if let Some(pos) = state.discard_piles[action.actor]
-                .iter()
-                .position(|c| *c == card)
-            {
-                state.discard_piles[action.actor].remove(pos);
-                state.hands[action.actor].push(card);
-            }
+            state.transfer_card_from_discard_to_hand(action.actor, &card);
         }
     });
 
@@ -1521,18 +1504,10 @@ fn red_effect(_: &mut StdRng, state: &mut State, _: &Action) {
 
 fn koga_effect(_: &mut StdRng, state: &mut State, action: &Action) {
     // Put your Muk or Weezing in the Active Spot into your hand.
-    let active_pokemon = state.in_play_pokemon[action.actor][0]
-        .as_ref()
-        .expect("Active Pokemon should be there if Koga is played");
-    let mut cards_to_collect = active_pokemon.cards_behind.clone();
-    cards_to_collect.push(active_pokemon.card.clone());
-    state.hands[action.actor].extend(cards_to_collect);
-    // Energy dissapears
-    state.in_play_pokemon[action.actor][0] = None;
-    state.refresh_double_grass_bonus_for_player(action.actor);
-
-    // if no bench pokemon, finish game as a loss
-    state.trigger_promotion_or_declare_winner(action.actor);
+    if state.return_from_play_to_hand(action.actor, 0) {
+        // if no bench pokemon, finish game as a loss
+        state.trigger_promotion_or_declare_winner(action.actor);
+    }
 }
 
 fn ilima_effect(_: &mut StdRng, state: &mut State, action: &Action) {
@@ -1976,46 +1951,22 @@ pub fn may_effect(acting_player: usize, state: &State) -> Outcomes {
         });
     }
 
-    // For drawing 2 Pokemon, we need to generate all possible pairs
-    // Each outcome draws 2 different Pokemon (or fewer if not enough in deck)
-    let num_to_draw = min(2, num_pokemon);
-    if num_to_draw == 1 {
-        // Only 1 Pokemon in deck - simple case
-        let probabilities = vec![1.0];
-        let mut outcomes: Mutations = vec![];
-        outcomes.push(Box::new(move |_rng, state, action| {
-            let pokemon = state
-                .iter_deck_pokemon(action.actor)
-                .next()
-                .cloned()
-                .expect("Pokemon should be in deck");
-            state.transfer_card_from_deck_to_hand(action.actor, &pokemon);
-            // Queue shuffling that Pokemon back into deck
-            state.move_generation_stack.push((
-                action.actor,
-                vec![SimpleAction::ShufflePokemonIntoDeck {
-                    hand_pokemon: vec![pokemon],
-                }],
-            ));
-        }));
-        return Outcomes::from_parts(probabilities, outcomes);
-    }
-
-    // Drawing 2 Pokemon - generate all possible unordered combinations
-    let draw_combinations = generate_combinations(&deck_pokemon, num_to_draw);
+    // Generate all possible unordered pairs (or the only Pokemon, if there is just one in deck)
+    let draw_combinations = generate_combinations(&deck_pokemon, min(2, num_pokemon));
     let num_outcomes = draw_combinations.len();
     let probabilities = vec![1.0 / (num_outcomes as f64); num_outcomes];
     let mut outcomes: Mutations = vec![];
     for combo in draw_combinations {
         outcomes.push(Box::new(move |_rng, state, action| {
-            // Transfer each Pokemon from the combination to hand
+            // Transfer each Pokemon from the combination to hand, as far as they fit
+            let num_put_in_hand = min(combo.len(), state.hand_room(action.actor));
             for pokemon in &combo {
                 state.transfer_card_from_deck_to_hand(action.actor, pokemon);
             }
 
-            // Generate all possible 2-combinations of Pokemon in hand to shuffle back
+            // Generate all possible combinations of that many Pokemon in hand to shuffle back
             let hand_pokemon: Vec<Card> = state.iter_hand_pokemon(action.actor).cloned().collect();
-            let combinations = generate_combinations(&hand_pokemon, num_to_draw);
+            let combinations = generate_combinations(&hand_pokemon, num_put_in_hand);
             let shuffle_choices: Vec<SimpleAction> = combinations
                 .into_iter()
                 .map(|combo| SimpleAction::ShufflePokemonIntoDeck {
@@ -2062,14 +2013,7 @@ fn celestic_town_elder_effect(acting_player: usize, state: &State) -> Outcomes {
 
     for pokemon in basic_pokemon {
         outcomes.push(Box::new(move |_, state, action| {
-            // Find and remove this specific Pokemon from discard pile
-            if let Some(idx) = state.discard_piles[action.actor]
-                .iter()
-                .position(|card| card == &pokemon)
-            {
-                state.discard_piles[action.actor].remove(idx);
-                state.hands[action.actor].push(pokemon.clone());
-            }
+            state.transfer_card_from_discard_to_hand(action.actor, &pokemon);
         }));
     }
 
@@ -2243,10 +2187,14 @@ fn sightseer_effect(acting_player: usize, state: &State) -> Outcomes {
 
 fn elesa_effect(_: &mut StdRng, state: &mut State, _: &Action) {
     // Return all Pokémon Tools attached to each Pokémon (both yours and your opponent's) to
-    // their owner's hand.
+    // their owner's hand. The ones that don't fit stay attached.
     for player in 0..2 {
-        for pokemon in state.in_play_pokemon[player].iter_mut().flatten() {
-            state.hands[player].extend(pokemon.take_tools());
+        for in_play_idx in 0..state.in_play_pokemon[player].len() {
+            let room = state.hand_room(player);
+            if let Some(pokemon) = state.in_play_pokemon[player][in_play_idx].as_mut() {
+                let returned = min(room, pokemon.attached_tools.len());
+                state.hands[player].extend(pokemon.attached_tools.drain(..returned));
+            }
         }
     }
 }

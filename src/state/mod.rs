@@ -341,8 +341,15 @@ impl State {
         self.hands[player].iter().filter(|card| card.is_support())
     }
 
+    /// How many more cards fit in `player`'s hand: "A player can only have up to 10 cards in their
+    /// hand." A card that doesn't fit stays where it is, however it would get there ("Hand full;
+    /// unable to draw cards", "Hand full; unable to return card").
+    pub(crate) fn hand_room(&self, player: usize) -> usize {
+        10usize.saturating_sub(self.hands[player].len())
+    }
+
     pub(crate) fn maybe_draw_card(&mut self, player: usize) {
-        if self.hands[player].len() >= 10 {
+        if self.hand_room(player) == 0 {
             debug!(
                 "Player {} cannot draw a card, hand is full (10 cards)",
                 player + 1
@@ -363,7 +370,23 @@ impl State {
         }
     }
 
+    /// Moves `card` from the discard pile to the hand, if it is there and fits.
+    pub(crate) fn transfer_card_from_discard_to_hand(&mut self, player: usize, card: &Card) {
+        if self.hand_room(player) == 0 {
+            debug!("Hand full; {card} stays in the discard pile");
+            return;
+        }
+        if let Some(pos) = self.discard_piles[player].iter().position(|c| c == card) {
+            let card = self.discard_piles[player].remove(pos);
+            self.hands[player].push(card);
+        }
+    }
+
     pub(crate) fn transfer_card_from_deck_to_hand(&mut self, player: usize, card: &Card) {
+        if self.hand_room(player) == 0 {
+            debug!("Hand full; {card} stays in the deck");
+            return;
+        }
         // Remove from deck and add to hand
         let pos = self.decks[player]
             .cards
@@ -785,17 +808,26 @@ impl State {
 
     /// Like `discard_from_play`, but the Pokémon itself (and its evolution chain) goes to its
     /// owner's hand instead of the discard pile. Any attached Tool and Energy still go to the
-    /// discard — only the Pokémon cards are rescued (e.g. Rescue Scarf).
-    pub(crate) fn return_from_play_to_hand(&mut self, player: usize, in_play_idx: usize) {
+    /// discard — only the Pokémon cards are rescued (e.g. Rescue Scarf). Returns false, and leaves
+    /// the Pokémon in play, if they don't all fit in the hand.
+    #[must_use]
+    pub(crate) fn return_from_play_to_hand(&mut self, player: usize, in_play_idx: usize) -> bool {
         let played_card = self.in_play_pokemon[player][in_play_idx]
-            .take()
-            .expect("There should be a Pokemon to return to hand");
+            .as_ref()
+            .expect("There should be a Pokemon to return to hand")
+            .clone();
         let mut cards_to_hand = played_card.cards_behind.clone();
         cards_to_hand.push(played_card.card.clone());
+        if cards_to_hand.len() > self.hand_room(player) {
+            debug!("Hand full; unable to return {}", played_card.card);
+            return false;
+        }
+        self.in_play_pokemon[player][in_play_idx] = None;
         self.hands[player].extend(cards_to_hand);
         self.discard_piles[player].extend(played_card.attached_tools.iter().cloned());
         self.discard_energies[player].extend(played_card.attached_energy.iter().cloned());
         self.refresh_double_grass_bonus_for_player(player);
+        true
     }
 
     /// Removes every Tool attached to a Pokémon and puts them into the discard pile. This is the
