@@ -92,7 +92,7 @@ pub struct State {
     pub(crate) has_played_support: bool,
     pub(crate) has_played_stadium: bool, // Only 1 Stadium card may be played per turn
     pub(crate) has_retreated: bool,
-    pub has_used_stadium: [bool; 2], // Tracks if each player has used the stadium this turn
+    pub has_used_stadium: [bool; 2], // Tracks if each player has used the Stadium in play this turn
     // Tracks if each player has used a Victory Star Ability (Victini) this turn. The card text
     // says "You can't use more than 1 Victory Star Ability each turn.", so this is per-player and
     // not per-Victini.

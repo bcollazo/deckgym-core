@@ -825,12 +825,10 @@ fn get_light_ball_damage_bonus(attacking_pokemon: &PlayedCard) -> u32 {
 
 fn get_intimidating_fang_reduction(
     state: &State,
-    attacking_ref: (usize, usize),
-    target_ref: (u32, usize, usize),
+    (attacking_player, attacking_idx): (usize, usize),
+    target_player: usize,
     is_from_active_attack: bool,
 ) -> u32 {
-    let (attacking_player, attacking_idx) = attacking_ref;
-    let (_, target_player, _) = target_ref;
     if attacking_player == target_player || attacking_idx != 0 || !is_from_active_attack {
         return 0;
     }
@@ -1004,12 +1002,7 @@ fn get_ability_damage_increase(
     state: &State,
     attacking_player: usize,
     attacking_pokemon: &PlayedCard,
-    is_active_to_active: bool,
 ) -> u32 {
-    if !is_active_to_active {
-        return 0;
-    }
-
     let Some(ability) = attacking_pokemon.ability() else {
         return 0;
     };
@@ -1060,11 +1053,7 @@ fn get_board_ability_damage_increase(
     state: &State,
     attacking_player: usize,
     attacking_pokemon: &PlayedCard,
-    is_active_to_active: bool,
 ) -> u32 {
-    if !is_active_to_active {
-        return 0;
-    }
     state
         .enumerate_in_play_pokemon(attacking_player)
         .filter_map(|(idx, pokemon)| match pokemon.ability_mechanic() {
@@ -1453,23 +1442,111 @@ fn weakness_application_against(
     WeaknessApplication::None
 }
 
-/// Extra damage Weakness adds to the hit back an attack left ("During your opponent's next turn,
-/// if this Pokémon is damaged by an attack, do X damage to the Attacking Pokémon"): `holder` is
-/// the Pokémon that attack was used by, `receiver` the Attacking Pokémon taking `amount` from it.
-/// The hit back is part of that attack, so it follows Weakness like the attack's own damage: +20,
-/// or doubled under Bounded Field (recorded in game: Alolan Sandslash's Spike Armor did 40 x 2 = 80
-/// to a Water-weak Heatran). Rocky Helmet and hit-back Abilities don't go through here.
-pub(crate) fn get_attack_hit_back_weakness_extra(
+/// Damage done by the hit back an attack left ("During your opponent's next turn, if this Pokémon
+/// is damaged by an attack, do X damage to the Attacking Pokémon"): `amount` is the printed X, the
+/// holder is `holder_player`'s Active Pokémon and the Attacking Pokémon is `receiver_player`'s.
+/// The hit back is part of that attack, so it is worked out in the same order as the attack's own
+/// damage (see `modify_damage`):
+/// - the lasting bonuses of the holder's side (recorded in game: with one Togekiss in play, Mega
+///   Sableye ex's Cursed Jewel hit back for 40 + 30 = 70);
+/// - Weakness: +20, or doubled under Bounded Field (recorded in game: Alolan Sandslash's Spike
+///   Armor did 40 x 2 = 80 to a Water-weak Heatran);
+/// - the lasting cuts of the Attacking Pokémon (recorded in game: Heavy Helmet cut a Bristling
+///   Spikes hit back from 30 to 10, and Eviolite a Cursed Jewel one from 40 to 20).
+///
+/// Safeguard (recorded in game) and Samurott's Stance prevent it. Not read here: Disguise and the
+/// coin-flip Abilities. Rocky Helmet and hit-back Abilities don't go through here.
+pub(crate) fn get_attack_hit_back_damage(
     state: &State,
-    holder: &PlayedCard,
-    receiver: &PlayedCard,
+    holder_player: usize,
+    receiver_player: usize,
     amount: u32,
 ) -> u32 {
-    match weakness_application_against(state, receiver, holder) {
-        WeaknessApplication::None => 0,
-        WeaknessApplication::Flat(extra) => extra,
-        WeaknessApplication::Double => amount,
+    let holder = state.get_active(holder_player);
+    let receiver = state.get_active(receiver_player);
+    let is_prevented = receiver
+        .get_effective_card_effects()
+        .iter()
+        .any(|effect| match effect {
+            CardEffect::PreventAllDamageFromEx => holder.card.is_ex(),
+            CardEffect::PreventAllDamageAndEffects => true,
+            _ => false,
+        });
+    if is_prevented {
+        debug!("Preventing all damage of the hit back");
+        return 0;
     }
+    let boosted =
+        amount + get_lasting_damage_bonuses(state, holder_player, holder, receiver.card.is_ex());
+    let after_weakness = match weakness_application_against(state, receiver, holder) {
+        WeaknessApplication::None => boosted,
+        WeaknessApplication::Flat(extra) => boosted + extra,
+        WeaknessApplication::Double => boosted * 2,
+    };
+    after_weakness.saturating_sub(get_lasting_damage_cuts(
+        state,
+        (holder_player, 0),
+        (receiver_player, 0),
+        true,
+    ))
+}
+
+/// Cuts to an attack's damage that come from the Tools and Abilities on the target's side. Shared by
+/// `modify_damage` and the hit back an attack left.
+fn get_lasting_damage_cuts(
+    state: &State,
+    (attacking_player, attacking_idx): (usize, usize),
+    (target_player, target_idx): (usize, usize),
+    is_from_active_attack: bool,
+) -> u32 {
+    let attacking_pokemon = state.in_play_pokemon[attacking_player][attacking_idx]
+        .as_ref()
+        .expect("Attacking Pokemon should be there when reducing damage");
+    let receiving_pokemon = state.in_play_pokemon[target_player][target_idx]
+        .as_ref()
+        .expect("Receiving Pokemon should be there when reducing damage");
+    let target_ref = (target_player, target_idx);
+    get_intimidating_fang_reduction(
+        state,
+        (attacking_player, attacking_idx),
+        target_player,
+        is_from_active_attack,
+    ) + get_heavy_helmet_reduction(state, attacking_player, target_ref, is_from_active_attack)
+        + get_metal_core_barrier_reduction(state, target_ref, is_from_active_attack)
+        + get_steel_apron_reduction(state, attacking_player, target_ref, is_from_active_attack)
+        + get_eviolite_reduction(state, attacking_player, target_ref, is_from_active_attack)
+        + get_ability_damage_reduction(
+            state,
+            attacking_player,
+            target_player,
+            receiving_pokemon,
+            attacking_pokemon,
+            is_from_active_attack,
+        )
+}
+
+/// Bonuses to the damage attacks do to the opponent's Active Pokémon that come from what is in play
+/// on the attacker's side. Shared by `modify_damage` and the hit back an attack left. Turn effects
+/// (Giovanni, Red, ...) are not among them: a hit back happens on the opponent's turn.
+fn get_lasting_damage_bonuses(
+    state: &State,
+    attacking_player: usize,
+    attacking_pokemon: &PlayedCard,
+    target_is_ex: bool,
+) -> u32 {
+    get_ability_damage_increase(state, attacking_player, attacking_pokemon)
+        + get_board_ability_damage_increase(state, attacking_player, attacking_pokemon)
+        // Type-specific boosts (e.g., Lucario's Fighting Coach, Aegislash's Royal Command)
+        + calculate_type_boost_bonus(state, attacking_player, attacking_pokemon)
+        + get_future_booster_damage_bonus(attacking_pokemon)
+        + get_beastite_damage_bonus(state, attacking_player, attacking_pokemon)
+        + get_light_ball_damage_bonus(attacking_pokemon)
+        + get_training_area_damage_bonus(state, get_stage(attacking_pokemon))
+        + get_arena_of_antiquity_damage_bonus(
+            state,
+            attacking_pokemon.is_type(EnergyType::Fighting),
+            target_is_ex,
+        )
 }
 
 fn get_future_booster_damage_bonus(attacking_pokemon: &PlayedCard) -> u32 {
@@ -1607,69 +1684,21 @@ pub(crate) fn modify_damage(
 
     // Every damage-reducing effect/tool below sits on the *target*, so an attack that ignores
     // effects on the opponent's Active Pokémon (Sawk) zeroes all of them.
-    let intimidating_fang_reduction = if skip_target_effects {
+    let lasting_damage_cuts = if skip_target_effects {
         0
     } else {
-        get_intimidating_fang_reduction(state, attacking_ref, target_ref, is_from_active_attack)
-    };
-    let heavy_helmet_reduction = if skip_target_effects {
-        0
-    } else {
-        get_heavy_helmet_reduction(
+        get_lasting_damage_cuts(
             state,
-            attacking_player,
+            attacking_ref,
             (target_player, target_idx),
             is_from_active_attack,
         )
     };
-    let metal_core_barrier_reduction = if skip_target_effects {
-        0
+    let lasting_damage_bonuses = if is_active_to_active {
+        get_lasting_damage_bonuses(state, attacking_player, attacking_pokemon, target_is_ex)
     } else {
-        get_metal_core_barrier_reduction(state, (target_player, target_idx), is_from_active_attack)
-    };
-    let steel_apron_reduction = if skip_target_effects {
         0
-    } else {
-        get_steel_apron_reduction(
-            state,
-            attacking_player,
-            (target_player, target_idx),
-            is_from_active_attack,
-        )
     };
-    let eviolite_reduction = if skip_target_effects {
-        0
-    } else {
-        get_eviolite_reduction(
-            state,
-            attacking_player,
-            (target_player, target_idx),
-            is_from_active_attack,
-        )
-    };
-    let ability_damage_reduction = if skip_target_effects {
-        0
-    } else {
-        get_ability_damage_reduction(
-            state,
-            attacking_player,
-            target_player,
-            receiving_pokemon,
-            attacking_pokemon,
-            is_from_active_attack,
-        )
-    };
-    let ability_damage_increase = get_ability_damage_increase(
-        state,
-        attacking_player,
-        attacking_pokemon,
-        is_active_to_active,
-    ) + get_board_ability_damage_increase(
-        state,
-        attacking_player,
-        attacking_pokemon,
-        is_active_to_active,
-    );
     let increased_turn_effect_modifiers = get_increased_turn_effect_modifiers(
         state,
         is_active_to_active,
@@ -1725,64 +1754,16 @@ pub(crate) fn modify_damage(
         context,
     );
 
-    // Type-specific damage boost abilities (e.g., Lucario's Fighting Coach, Aegislash's Royal Command)
-    // These check if certain ability-holders are in play and boost damage for specific energy types
-    // Only applies to active-to-active attacks (not damage moves like Dusknoir's Shadow Void)
-    let type_boost_bonus = if is_active_to_active {
-        calculate_type_boost_bonus(state, attacking_player, attacking_pokemon)
-    } else {
-        0
-    };
-
-    let future_booster_damage_bonus = if is_active_to_active {
-        get_future_booster_damage_bonus(attacking_pokemon)
-    } else {
-        0
-    };
-
-    let beastite_damage_bonus = if is_active_to_active {
-        get_beastite_damage_bonus(state, attacking_player, attacking_pokemon)
-    } else {
-        0
-    };
-
-    // Stadium damage bonus (e.g., Training Area for Stage 1 Pokemon)
-    // Only applies to attacks against the opponent's Active Pokemon
-    let stadium_damage_bonus = if is_active_to_active {
-        let training_area = get_training_area_damage_bonus(state, get_stage(attacking_pokemon));
-        let arena_of_antiquity = get_arena_of_antiquity_damage_bonus(
-            state,
-            attacking_pokemon.is_type(EnergyType::Fighting),
-            target_is_ex,
-        );
-        training_area + arena_of_antiquity
-    } else {
-        0
-    };
-
-    let light_ball_damage_bonus = if is_active_to_active {
-        get_light_ball_damage_bonus(attacking_pokemon)
-    } else {
-        0
-    };
-
     debug!(
-        "Attack: {:?}, IncreasedDamage: {}, IncreasedAttackSpecific: {}, IncreasedVulnerability: {}, ReducedDamage: {}, TurnEffectReduction: {}, HeavyHelmet: {}, MetalCoreBarrier: {}, SteelApron: {}, IntimidatingFang: {}, AbilityReduction: {}, AbilityIncrease: {}, TypeBoost: {}, StadiumBonus: {}, FutureBooster: {}",
+        "Attack: {:?}, IncreasedDamage: {}, IncreasedAttackSpecific: {}, IncreasedVulnerability: {}, ReducedDamage: {}, TurnEffectReduction: {}, LastingCuts: {}, LastingBonuses: {}",
         base_damage,
         increased_turn_effect_modifiers,
         increased_attack_specific_modifiers,
         increased_vulnerability_modifiers,
         reduced_card_effect_modifiers,
         reduced_turn_effect_modifiers,
-        heavy_helmet_reduction,
-        metal_core_barrier_reduction,
-        steel_apron_reduction,
-        intimidating_fang_reduction,
-        ability_damage_reduction,
-        ability_damage_increase,
-        type_boost_bonus,
-        stadium_damage_bonus,
-        future_booster_damage_bonus
+        lasting_damage_cuts,
+        lasting_damage_bonuses
     );
     // Official Detailed battle FAQ, "How do I calculate damage for Pokémon that have Weakness or
     // effects applied?":
@@ -1798,14 +1779,9 @@ pub(crate) fn modify_damage(
     // owner's board Abilities and type boosts, Tools attached to it, Stadium attack bonuses, and
     // the turn effects its owner played (Giovanni, Red, ...).
     let attacker_side_damage = base_damage
-        + ability_damage_increase
+        + lasting_damage_bonuses
         + increased_turn_effect_modifiers
-        + increased_attack_specific_modifiers
-        + type_boost_bonus
-        + stadium_damage_bonus
-        + future_booster_damage_bonus
-        + beastite_damage_bonus
-        + light_ball_damage_bonus;
+        + increased_attack_specific_modifiers;
     let attacker_side_damage =
         attacker_side_damage.saturating_sub(get_attacker_reduced_attack_damage(
             attacking_pokemon,
@@ -1829,14 +1805,7 @@ pub(crate) fn modify_damage(
     // Step 4: every effect that lives on the Defending Pokémon, whether it helps the attacker
     // (IncreasedVulnerability) or the defender (reductions from effects, Abilities and Tools).
     let final_damage = (after_weakness + increased_vulnerability_modifiers).saturating_sub(
-        reduced_card_effect_modifiers
-            + reduced_turn_effect_modifiers
-            + heavy_helmet_reduction
-            + metal_core_barrier_reduction
-            + steel_apron_reduction
-            + eviolite_reduction
-            + intimidating_fang_reduction
-            + ability_damage_reduction,
+        reduced_card_effect_modifiers + reduced_turn_effect_modifiers + lasting_damage_cuts,
     );
 
     // Threshold-based prevention (e.g. Cascoon's Harden): prevent all damage by attacks if it is

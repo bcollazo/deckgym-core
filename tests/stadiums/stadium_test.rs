@@ -6,6 +6,7 @@ use deckgym::{
     database::get_card_by_enum,
     models::{Card, EnergyType, PlayedCard, TrainerCard},
     test_support::{attack_action, get_initialized_game, get_test_game_with_board, play_trainer},
+    Game,
 };
 
 fn trainer_from_id(card_id: CardId) -> Arc<TrainerCard> {
@@ -1047,4 +1048,46 @@ fn test_only_one_stadium_can_be_played_per_turn() {
     game.apply_action(&actions[0]);
     assert_eq!(actor, 1);
     assert!(can_play(&game, CardId::B4a072Arcade));
+}
+
+/// "Once during each player's turn, that player may ..." is each Stadium card's own: after using
+/// one, you can play another and use that one too. Recorded in game with Mesagoza and Abandoned
+/// Station, in both orders.
+#[test]
+fn test_stadium_played_after_using_another_can_be_used_the_same_turn() {
+    for (first, second) in [
+        (CardId::B2a093Mesagoza, CardId::C1131AbandonedStation),
+        (CardId::C1131AbandonedStation, CardId::B2a093Mesagoza),
+    ] {
+        let mut game = get_initialized_game(0);
+        let mut state = game.get_state_clone();
+        state.set_board(
+            vec![PlayedCard::from_id(CardId::A1001Bulbasaur)],
+            vec![PlayedCard::from_id(CardId::A1001Bulbasaur)],
+        );
+        state.current_player = 0;
+        state.turn_count = 3;
+        state.set_active_stadium(get_card_by_enum(first));
+        state.hands[0] = vec![get_card_by_enum(second)];
+        state.decks[0].cards = vec![get_card_by_enum(CardId::A1001Bulbasaur); 10];
+        game.set_state(state);
+
+        let use_stadium = Action {
+            actor: 0,
+            action: SimpleAction::UseStadium,
+            is_stack: false,
+        };
+        let is_offered = |game: &Game<'static>| {
+            let (_, actions) = game.get_state_clone().generate_possible_actions();
+            actions.contains(&use_stadium)
+        };
+        assert!(is_offered(&game));
+        game.apply_action(&use_stadium);
+        assert!(!is_offered(&game), "{first:?} works once a turn");
+
+        play_trainer(&mut game, 0, trainer_from_id(second));
+        assert!(is_offered(&game), "{second:?} has not been used yet");
+        game.apply_action(&use_stadium);
+        assert!(!is_offered(&game), "{second:?} works once a turn");
+    }
 }

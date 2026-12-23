@@ -9,6 +9,7 @@ mod evolution_timing_test;
 mod growl_cut_test;
 mod hand_limit_test;
 mod heavy_helmet_retreat_cost_test;
+mod hit_back_damage_test;
 mod hit_back_weakness_test;
 mod opponent_only_damage_cuts_test;
 mod special_conditions_test;
