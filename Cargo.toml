@@ -1,6 +1,6 @@
 [package]
 name = "deckgym"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 default-run = "deckgym"
 description = "A high-performance Rust library for simulating Pokémon TCG Pocket games."
