@@ -48,6 +48,25 @@ fn game_with_hand(hand: &[CardId], opponent_hand_size: usize, seed: u64) -> Game
     game_with(boards, hand, opponent_hand_size, seed)
 }
 
+/// Plays player 0's turn. Returns what player 0 did, in order.
+fn play_turn(game: &mut Game<'static>) -> Vec<SimpleAction> {
+    let mut actions = vec![];
+    while !game.is_game_over() && game.get_state_clone().current_player == 0 {
+        let action = game.play_tick();
+        if action.actor == 0 {
+            actions.push(action.action);
+        }
+    }
+    actions
+}
+
+/// When in the turn the Trainer called `name` was played.
+fn when_played(actions: &[SimpleAction], name: &str) -> Option<usize> {
+    actions.iter().position(
+        |action| matches!(action, SimpleAction::Play { trainer_card } if trainer_card.name == name),
+    )
+}
+
 /// Plays player 0's turn. Returns the hand Copycat was played from, if it was played.
 fn hand_at_copycat(game: &mut Game<'static>) -> Option<Vec<String>> {
     loop {
@@ -102,5 +121,58 @@ fn copycat_is_kept_when_it_would_shrink_the_hand() {
     ];
     for seed in 0..20 {
         assert_eq!(hand_at_copycat(&mut game_with_hand(&hand, 0, seed)), None);
+    }
+}
+
+#[test]
+fn sabrina_is_kept_when_the_opponent_would_promote_something_better() {
+    let ready = bulbasaur().with_energy(vec![EnergyType::Grass, EnergyType::Grass]);
+    for seed in 0..20 {
+        let boards = [vec![bulbasaur()], vec![bulbasaur(), ready.clone()]];
+        let actions = play_turn(&mut game_with(boards, &[CardId::A1225Sabrina], 3, seed));
+        assert_eq!(when_played(&actions, "Sabrina"), None, "seed {seed}");
+    }
+}
+
+#[test]
+fn sabrina_does_not_send_away_a_pokemon_about_to_be_knocked_out() {
+    // One more Energy and Vine Whip's 40 knocks out the Active Bulbasaur
+    let attacker = bulbasaur().with_energy(vec![EnergyType::Grass]);
+    let ready = bulbasaur().with_energy(vec![EnergyType::Grass, EnergyType::Grass]);
+    for seed in 0..20 {
+        let boards = [
+            vec![attacker.clone()],
+            vec![ready.clone().with_damage(40), bulbasaur()],
+        ];
+        let mut game = game_with(boards, &[CardId::A1225Sabrina], 3, seed);
+        let actions = play_turn(&mut game);
+        assert_eq!(
+            game.get_state_clone().points[0],
+            1,
+            "seed {seed}: {actions:?}"
+        );
+    }
+}
+
+#[test]
+fn greninja_damages_the_pokemon_that_cyrus_then_brings_up_for_the_knockout() {
+    // Vine Whip does 40: the Charmander on the Bench is in reach only after Water Shuriken's 20,
+    // and Cyrus can only bring it up once it has that damage.
+    let attacker = bulbasaur().with_energy(vec![EnergyType::Grass, EnergyType::Grass]);
+    let greninja = PlayedCard::from_id(CardId::A1089Greninja);
+    let ivysaur = PlayedCard::from_id(CardId::A1002Ivysaur).with_damage(10);
+    let charmander = PlayedCard::from_id(CardId::A1033Charmander);
+    for seed in 0..20 {
+        let boards = [
+            vec![attacker.clone(), greninja.clone()],
+            vec![bulbasaur(), ivysaur.clone(), charmander.clone()],
+        ];
+        let mut game = game_with(boards, &[CardId::A2150Cyrus], 3, seed);
+        let actions = play_turn(&mut game);
+        assert_eq!(
+            game.get_state_clone().points[0],
+            1,
+            "seed {seed}: {actions:?}"
+        );
     }
 }

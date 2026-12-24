@@ -21,15 +21,24 @@ pub type ValueFunction = Box<dyn Fn(&State, usize) -> f64>;
 /// a switch so that it can be measured on its own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Tactics {
+    /// A choice that completes an action (the target of Cyrus, the opponent's answer to Sabrina)
+    /// costs no search depth, and the search does not stop in the middle of one. Without this a
+    /// Supporter with a choice uses two of the plies, so little of what it sets up is seen: the
+    /// knockout after Cyrus, or after an Ability damages the Pokémon that Cyrus then brings up.
+    pub free_choices: bool,
     /// Copycat after the rest of the hand, and before the turn ends if it nets cards.
     pub copycat_last: bool,
 }
 
 impl Tactics {
     pub const NONE: Self = Self {
+        free_choices: false,
         copycat_last: false,
     };
-    pub const ALL: Self = Self { copycat_last: true };
+    pub const ALL: Self = Self {
+        free_choices: true,
+        copycat_last: true,
+    };
 }
 
 impl Default for Tactics {
@@ -79,15 +88,18 @@ impl Player for ExpectiMiniMaxPlayer {
         // Get value for each possible action
         let original_level = log::max_level();
         log::set_max_level(LevelFilter::Info); // Temporarily silence debug and trace logs
+        let free_choices = self.tactics.free_choices;
+        let is_free = free_choices && possible_actions[0].is_stack;
         let mut scores: Vec<f64> = Vec::with_capacity(possible_actions.len());
         for action in possible_actions.iter() {
             let (score, action_node) = expected_value_function(
                 rng,
                 state,
                 action,
-                self.max_depth - 1,
+                self.max_depth - usize::from(!is_free),
                 myself,
                 &self.value_function,
+                free_choices,
             );
             scores.push(score);
             root.children.push(action_node);
@@ -206,6 +218,7 @@ fn expected_value_function(
     depth: usize,
     myself: usize,
     value_function: &ValueFunction,
+    free_choices: bool,
 ) -> (f64, DebugActionNode) {
     let indent = "\t".repeat(10 - depth.min(10));
     trace!("{indent}E({myself}) depth left: {depth} action: {action:?}");
@@ -226,7 +239,8 @@ fn expected_value_function(
         value: 0.0,
     };
     for (prob, outcome) in probabilities.iter().zip(outcomes.iter()) {
-        let (score, mut state_node) = expectiminimax(rng, outcome, depth, myself, value_function);
+        let (score, mut state_node) =
+            expectiminimax(rng, outcome, depth, myself, value_function, free_choices);
         scores.push(score);
         state_node.proba = *prob;
         action_node.children.push(state_node);
@@ -249,8 +263,11 @@ fn expectiminimax(
     depth: usize,
     myself: usize,
     value_function: &ValueFunction,
+    free_choices: bool,
 ) -> (f64, DebugStateNode) {
-    if state.is_game_over() || depth == 0 || state.current_player != myself {
+    // A pending choice belongs to the action that asked for it
+    let is_free = free_choices && !state.move_generation_stack.is_empty();
+    if state.is_game_over() || state.current_player != myself || (depth == 0 && !is_free) {
         let score = value_function(state, myself);
         let state_node = DebugStateNode {
             acting_player: state.current_player,
@@ -262,13 +279,21 @@ fn expectiminimax(
     }
 
     let (actor, actions) = state.generate_possible_actions();
+    let depth = depth - usize::from(!is_free);
     if actor == myself {
         // We are in maximing mode.
         let mut scores: Vec<f64> = Vec::with_capacity(actions.len());
         let mut children = vec![];
         for action in actions.iter() {
-            let (score, action_node) =
-                expected_value_function(rng, state, action, depth - 1, myself, value_function);
+            let (score, action_node) = expected_value_function(
+                rng,
+                state,
+                action,
+                depth,
+                myself,
+                value_function,
+                free_choices,
+            );
             scores.push(score);
             children.push(action_node);
         }
@@ -287,8 +312,15 @@ fn expectiminimax(
         let mut scores: Vec<f64> = Vec::with_capacity(actions.len());
         let mut children: Vec<DebugActionNode> = Vec::new();
         for action in actions.iter() {
-            let (score, action_node) =
-                expected_value_function(rng, state, action, depth - 1, myself, value_function);
+            let (score, action_node) = expected_value_function(
+                rng,
+                state,
+                action,
+                depth,
+                myself,
+                value_function,
+                free_choices,
+            );
             scores.push(score);
             children.push(action_node);
         }
