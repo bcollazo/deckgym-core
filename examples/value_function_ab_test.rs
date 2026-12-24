@@ -2,7 +2,7 @@ use clap::Parser;
 use colored::Colorize;
 use deckgym::{
     example_utils::discover_deck_files,
-    players::{value_functions, ExpectiMiniMaxPlayer, Player},
+    players::{value_functions, ExpectiMiniMaxPlayer, Player, Tactics},
     simulate::initialize_logger,
     simulation_event_handler::{ComputedStats, StatsCollector},
     Deck, Simulation,
@@ -105,12 +105,14 @@ fn run_comparison(config: ComparisonConfig) -> Result<Vec<DeckStats>, Box<dyn Er
                     max_depth: depth,
                     write_debug_trees: false,
                     value_function: Box::new(baseline_fn),
+                    tactics: Tactics::default(),
                 }),
                 Box::new(ExpectiMiniMaxPlayer {
                     deck: deck_b,
                     max_depth: depth,
                     write_debug_trees: false,
                     value_function: Box::new(test_fn),
+                    tactics: Tactics::default(),
                 }),
             ]
         };
