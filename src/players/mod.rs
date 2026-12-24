@@ -13,7 +13,7 @@ mod weighted_random_player;
 pub use attach_attack_player::AttachAttackPlayer;
 pub use end_turn_player::EndTurnPlayer;
 pub use evolution_rusher_player::EvolutionRusherPlayer;
-pub use expectiminimax_player::{ExpectiMiniMaxPlayer, ValueFunction};
+pub use expectiminimax_player::{ExpectiMiniMaxPlayer, Tactics, ValueFunction};
 pub use external_player::ExternalPlayer;
 pub use human_player::HumanPlayer;
 pub use mcts_player::MctsPlayer;
@@ -145,6 +145,7 @@ fn get_player(deck: Deck, player: &PlayerCode) -> Box<dyn Player> {
             max_depth: *max_depth,
             write_debug_trees: false,
             value_function: Box::new(value_functions::baseline_value_function),
+            tactics: Tactics::default(),
         }),
         PlayerCode::ER => Box::new(EvolutionRusherPlayer { deck }),
         PlayerCode::X => panic!(

@@ -2,7 +2,7 @@ use clap::Parser;
 use colored::Colorize;
 use deckgym::{
     example_utils::discover_deck_files,
-    players::{value_functions, ExpectiMiniMaxPlayer, Player},
+    players::{value_functions, ExpectiMiniMaxPlayer, Player, Tactics},
     simulate::initialize_logger,
     simulation_event_handler::StatsCollector,
     Deck, Simulation,
@@ -136,6 +136,7 @@ fn test_configuration(
                     max_depth: depth,
                     write_debug_trees: false,
                     value_function: Box::new(baseline_fn),
+                    tactics: Tactics::default(),
                 }),
                 Box::new(ExpectiMiniMaxPlayer {
                     deck: deck_b,
@@ -144,6 +145,7 @@ fn test_configuration(
                     value_function: Box::new(move |state, player| {
                         value_functions::parametric_value_function(state, player, &params_copy)
                     }),
+                    tactics: Tactics::default(),
                 }),
             ]
         };

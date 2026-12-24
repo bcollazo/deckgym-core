@@ -4,7 +4,10 @@ use std::fmt::Write;
 use std::vec;
 use std::{fmt, fmt::Debug, fs, io, path::Path};
 
-use crate::actions::{forecast_action, Action};
+use crate::actions::{forecast_action, Action, SimpleAction};
+use crate::card_ids::CardId;
+use crate::models::{TrainerCard, TrainerType};
+use crate::trainer_identity::canonical_trainer_id;
 use crate::{Deck, State};
 
 use super::Player;
@@ -13,6 +16,27 @@ use super::Player;
 // Takes a state and player index, returns a score
 // Using Box<dyn Fn> to allow closures with captured variables
 pub type ValueFunction = Box<dyn Fn(&State, usize) -> f64>;
+
+/// Refinements of the plain search, mostly about when to play the turn's one Supporter. Each is
+/// a switch so that it can be measured on its own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Tactics {
+    /// Copycat after the rest of the hand, and before the turn ends if it nets cards.
+    pub copycat_last: bool,
+}
+
+impl Tactics {
+    pub const NONE: Self = Self {
+        copycat_last: false,
+    };
+    pub const ALL: Self = Self { copycat_last: true };
+}
+
+impl Default for Tactics {
+    fn default() -> Self {
+        Self::ALL
+    }
+}
 
 struct DebugStateNode {
     acting_player: usize,
@@ -32,6 +56,7 @@ pub struct ExpectiMiniMaxPlayer {
     pub max_depth: usize, // max_depth = 1 it should be value function player
     pub write_debug_trees: bool,
     pub value_function: ValueFunction,
+    pub tactics: Tactics,
 }
 
 impl Player for ExpectiMiniMaxPlayer {
@@ -67,16 +92,11 @@ impl Player for ExpectiMiniMaxPlayer {
             scores.push(score);
             root.children.push(action_node);
         }
+        let best_idx = self.order_turn(state, possible_actions, &scores);
         log::set_max_level(original_level); // Restore the original logging level
 
         trace!("Scores: {scores:?}");
-        // Select the one with best score
-        let (best_idx, best_score) = scores
-            .iter()
-            .enumerate()
-            .max_by(|(_, a), (_, b)| a.partial_cmp(b).unwrap())
-            .map(|(idx, score)| (idx, *score))
-            .unwrap();
+        let best_score = scores[best_idx];
         root.value = best_score;
 
         // Output Tree in Dot format for visualization if enabled
@@ -106,6 +126,77 @@ impl Player for ExpectiMiniMaxPlayer {
     fn get_deck(&self) -> Deck {
         self.deck.clone()
     }
+}
+
+impl ExpectiMiniMaxPlayer {
+    /// The action to take now: the one the search scored best, unless the order of the turn
+    /// matters in a way the search cannot see.
+    ///
+    /// The value functions count cards in hand without looking at them, random draws look alike
+    /// in either order, and actions that commute tie. So the search has no opinion on when in
+    /// the turn to shuffle the hand away.
+    fn order_turn(&self, state: &State, actions: &[Action], scores: &[f64]) -> usize {
+        let tactics = self.tactics;
+        let pick = best_index(scores, |_| true).expect("There is at least one action");
+        let myself = actions[pick].actor;
+        let hand = &state.hands[myself];
+        let playing = |id| actions.iter().position(|a| trainer_id(a) == Some(id));
+
+        if ends_turn(&actions[pick]) {
+            let nets_cards = state.hands[(myself + 1) % 2].len() >= hand.len();
+            return playing(CardId::B1225Copycat)
+                .filter(|_| tactics.copycat_last && nets_cards)
+                .unwrap_or(pick);
+        }
+        // A playable card shuffled away by Copycat is a card lost, so when something else is
+        // worth doing first, do that; Copycat is still there afterwards.
+        let is_copycat = |i: usize| trainer_id(&actions[i]) == Some(CardId::B1225Copycat);
+        if tactics.copycat_last && is_copycat(pick) {
+            return best_index(scores, |i| !is_copycat(i))
+                .filter(|&i| leaves_copycat_playable(&actions[i]))
+                .unwrap_or(pick);
+        }
+        pick
+    }
+}
+
+/// Index of the highest score among the actions that `keep` accepts.
+fn best_index(scores: &[f64], keep: impl Fn(usize) -> bool) -> Option<usize> {
+    (0..scores.len())
+        .filter(|&i| keep(i))
+        .max_by(|&a, &b| scores[a].partial_cmp(&scores[b]).unwrap())
+}
+
+fn played_trainer(action: &Action) -> Option<&TrainerCard> {
+    match &action.action {
+        SimpleAction::Play { trainer_card } => Some(trainer_card),
+        _ => None,
+    }
+}
+
+/// The Trainer this action plays, as the first printing of its effect.
+fn trainer_id(action: &Action) -> Option<CardId> {
+    played_trainer(action).and_then(canonical_trainer_id)
+}
+
+fn is_supporter(action: &Action) -> bool {
+    played_trainer(action)
+        .is_some_and(|trainer| trainer.trainer_card_type == TrainerType::Supporter)
+}
+
+fn ends_turn(action: &Action) -> bool {
+    matches!(
+        action.action,
+        SimpleAction::Attack(_) | SimpleAction::EndTurn
+    )
+}
+
+/// Whether to take this action ahead of Copycat. Another Supporter would use up the turn's one
+/// Supporter, and a retreat is better decided with the new hand.
+fn leaves_copycat_playable(action: &Action) -> bool {
+    !ends_turn(action)
+        && !is_supporter(action)
+        && !matches!(action.action, SimpleAction::Retreat(_))
 }
 
 fn expected_value_function(
