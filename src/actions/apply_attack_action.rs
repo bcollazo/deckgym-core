@@ -2295,9 +2295,12 @@ fn coin_flip_tails_self_card_effect(
     )
 }
 
-/// Number of Energy attached to `player`'s Active Pokémon.
+/// Number of Energy attached to `player`'s Active Pokémon, counting what Jungle Totem provides.
 fn active_energy_count(state: &State, player: usize) -> usize {
-    state.get_active(player).attached_energy.len()
+    state
+        .get_active(player)
+        .get_effective_attached_energy(state, player)
+        .len()
 }
 
 /// Mr. Mime - Synchro Dance.
@@ -2861,8 +2864,7 @@ fn both_heads_bonus_damage_attack(base_damage: u32, extra_damage: u32) -> Attack
 }
 
 fn celebi_powerful_bloom(state: &State) -> AttackOutcomes {
-    let active_pokemon = state.get_active(state.current_player);
-    let total_energy = active_pokemon.attached_energy.len();
+    let total_energy = active_energy_count(state, state.current_player);
 
     if total_energy == 0 {
         // No energy attached, no coins to flip
@@ -5045,8 +5047,8 @@ fn damage_to_any_opponent_per_target_energy(damage_per_energy: u32) -> AttackOut
         let choices: Vec<SimpleAction> = state
             .enumerate_in_play_pokemon(opponent)
             .map(|(in_play_idx, pokemon)| {
-                let energy_count = pokemon.attached_energy.len() as u32;
-                let damage = energy_count * damage_per_energy;
+                let energy_count = pokemon.get_effective_attached_energy(state, opponent).len();
+                let damage = energy_count as u32 * damage_per_energy;
                 SimpleAction::ApplyDamage {
                     attacking_ref: (action.actor, 0),
                     targets: vec![(damage, opponent, in_play_idx)],
@@ -5069,7 +5071,7 @@ fn extra_damage_per_specific_energy(
 ) -> AttackOutcomes {
     let active = state.get_active(state.current_player);
     let matching_energy_count = active
-        .attached_energy
+        .get_effective_attached_energy(state, state.current_player)
         .iter()
         .filter(|e| **e == energy_type)
         .count() as u32;
@@ -5577,8 +5579,8 @@ fn extra_damage_if_combined_active_energy_at_least(
 ) -> AttackOutcomes {
     let current_player = state.current_player;
     let opponent = (current_player + 1) % 2;
-    let combined = state.get_active(current_player).attached_energy.len()
-        + state.get_active(opponent).attached_energy.len();
+    let combined =
+        active_energy_count(state, current_player) + active_energy_count(state, opponent);
     let total = if combined >= threshold {
         base_damage + extra_damage
     } else {

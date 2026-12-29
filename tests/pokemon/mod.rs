@@ -115,6 +115,7 @@ mod iron_thorns_test;
 mod iron_valiant_future_system_test;
 mod jellicent_bouncy_body_test;
 mod jolteon_ex_test;
+mod jungle_totem_energy_count_test;
 mod kabutops_test;
 mod klefki_dismantling_keys_test;
 mod knocked_out_last_turn_status_attacks_test;
