@@ -41,7 +41,7 @@ absolute_paths = "warn"
 
 [lib]
 name = "deckgym"
-crate-type = ["cdylib", "rlib"]
+crate-type = ["rlib"]
 
 [dev-dependencies]
 criterion = { version = "0.4", features = ["html_reports"] }

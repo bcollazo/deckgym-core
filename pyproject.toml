@@ -29,6 +29,8 @@ Homepage = "https://www.deckgym.com"
 Repository = "https://github.com/deckgym/deckgym-core"
 
 [tool.maturin]
+# Cargo.toml declares no cdylib, so without this maturin would package the bin targets instead.
+bindings = "pyo3"
 features = ["python"]
 python-source = "python"
 module-name = "deckgym"
